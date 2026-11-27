@@ -1,0 +1,34 @@
+/* ---------- Format ordinateur ---------- */
+@media (hover:hover){
+  .btn:hover{filter:brightness(1.05)}
+  .ans:not([disabled]):hover{border-color:var(--terra)}
+  .lvl:not(.locked):hover,.fcard:hover,.nav3 button:hover{transform:translateY(-2px)}
+  .lvl,.fcard,.nav3 button{transition:transform .12s}
+}
+@media (min-width:900px){
+  .app{max-width:1080px;padding:32px 40px 72px}
+  /* Accueil en deux colonnes */
+  .home{display:grid;grid-template-columns:1.15fr 1fr;column-gap:48px;row-gap:22px;align-items:start}
+  .home > .home-top{grid-column:1 / -1}
+  .home > .hero{grid-column:1;grid-row:2 / span 8;position:sticky;top:24px;aspect-ratio:4/5}
+  .home > *:not(.home-top):not(.hero){grid-column:2}
+  .title{font-size:42px}
+  /* Carte des niveaux en grille */
+  .nav3{max-width:560px}
+  .map{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .map::before{display:none}
+  .lvl,.lvl:nth-child(odd),.lvl:nth-child(even){width:auto;align-self:stretch;flex-direction:column;text-align:center;padding:22px 16px;gap:12px}
+  .lvl .tile{width:80px;height:80px}
+  /* Écrans de lecture centrés */
+  .app:has(.answers),.app:has(.end),.app:has(.cert),.app:has(#lbBody),.app:has(.certcard){max-width:760px}
+  .qimg img{max-height:240px}
+  .prompt{font-size:24px}
+  .answers{gap:14px}
+  .fgrid{grid-template-columns:repeat(4,1fr)}
+  .fcard .fi{height:120px}
+  .fcard .fi img{max-height:108px}
+  .badges{grid-template-columns:repeat(3,1fr)}
+  /* Fiches en fenêtre centrée */
+  .sheet-bg{align-items:center;padding:24px}
+  .sheet{border-radius:22px;max-width:600px;max-height:90vh}
+}

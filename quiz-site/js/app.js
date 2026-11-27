@@ -8,7 +8,7 @@ const LEVELS = [
 ];
 const PER = {1:10,2:10,3:10,4:10,5:10,6:8};
 const TIME = n => n===6 ? 35000 : 25000;
-const AGENCES = ["Bouney","Beaumartin","Batibois","Autre"];
+const AGENCES = ["Bouney","Beaumartin","Batibois","DockBois","Autre"];
 
 const BADGES = {
   roi_strat:{i:"👑", t:"Roi du stratifié", d:"Niveau 1 sans faute"},

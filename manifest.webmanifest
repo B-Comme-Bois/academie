@@ -1,0 +1,17 @@
+{
+  "name": "Quiz panneaux d’agencement – B comme bois",
+  "short_name": "B comme bois",
+  "description": "Le quiz des panneaux d’agencement B comme bois.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F0EA",
+  "theme_color": "#C77660",
+  "lang": "fr",
+  "icons": [
+    {"src": "quiz-site/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "quiz-site/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "quiz-site/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

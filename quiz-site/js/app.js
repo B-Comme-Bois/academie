@@ -49,7 +49,7 @@ const SB_URL = "https://yudbpqktalngxjddgwlc.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1ZGJwcWt0YWxuZ3hqZGRnd2xjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDYzMzgsImV4cCI6MjExMTM4MjMzOH0.O1DEhdZj1oykdg72PharixmENnVVxJ2i4tez7zn41nA";
 const CONTACT = "Pour toute question ou demande : robin@bouney.fr";
 let sb = null, ME = null, CUR = null;
-const LB = {rows:[], state:"init", last:"", sent:""};
+const LB = {rows:[], state:"init", last:"", sent:"", mode: S.name ? "login" : "signup"};
 
 function initSB(){
   if (!(window.supabase && window.supabase.createClient)) { LB.state = "off"; return; }
@@ -58,7 +58,7 @@ function initSB(){
   } catch(e) { LB.state = "off"; return; }
   sb.auth.onAuthStateChange((ev, session) => {
     const was = ME && ME.id;
-    ME = session ? {id: session.user.id, email: session.user.email || ""} : null;
+    ME = session ? {id: session.user.id, email: session.user.email || "", admin: !!(ME && ME.id === session.user.id && ME.admin)} : null;
     if (ME && ME.id !== was) setTimeout(syncFromRemote, 0);
     if (!ME && was) refreshStatic();
   });
@@ -81,11 +81,12 @@ async function syncFromRemote(){
     if (error) throw error;
     if (data) {
       mergeRemote(data.progression || {});
-      if (!S.name && data.prenom && data.prenom !== "Anonyme") S.name = data.prenom;
-      if (!S.agence && data.agence) S.agence = data.agence;
+      if (data.prenom && data.prenom !== "Anonyme") S.name = data.prenom;
+      if (data.agence) S.agence = data.agence;
       save();
     }
     await pushScore(true);
+    await checkAdmin();
   } catch(e) {}
   refreshStatic();
 }
@@ -105,8 +106,8 @@ async function pushScore(force){
   if (!force && sig === LB.last) return;
   try { const {error} = await sb.from("joueurs").upsert(row); if (!error) LB.last = sig; } catch(e) {}
 }
-async function sendLink(email){
-  const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname, shouldCreateUser:true}});
+async function sendLink(email, create){
+  const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname, shouldCreateUser: create !== false}});
   return error;
 }
 let onLB = null;
@@ -124,9 +125,9 @@ function openSheet(inner, label){
 }
 function privacy(){
   openSheet(`<h2>Confidentialité</h2>
-    <h3>Ce que le quiz enregistre</h3><p>Si tu crées un compte : ton adresse e-mail (pour te connecter), le prénom et l’agence que tu choisis, et tes résultats (scores, étoiles, badges).</p>
+    <h3>Ce que le quiz enregistre</h3><p>Si tu crées un compte : ton adresse e-mail (pour te connecter), le prénom et l’agence que tu choisis, tes résultats (scores, étoiles, badges), tes réponses aux questions (pour repérer les questions difficiles) et les erreurs que tu signales.</p>
     <h3>À quoi ça sert</h3><p>Uniquement à te reconnaître, à garder ta progression sur tous tes appareils et à afficher le classement. Aucune publicité, aucune revente.</p>
-    <h3>Qui voit quoi</h3><p>Les joueurs connectés voient ton prénom, ton agence et tes points au classement. Ton adresse e-mail n’est jamais affichée.</p>
+    <h3>Qui voit quoi</h3><p>Les joueurs connectés voient ton prénom, ton agence et tes points au classement. Ton adresse e-mail n’est jamais affichée aux autres joueurs. Le responsable du quiz (administrateur) voit en plus ton adresse e-mail, ta dernière connexion et tes résultats, et peut supprimer ton compte.</p>
     <h3>Où sont les données</h3><p>Chez Supabase, sur un serveur en Europe.</p>
     <h3>Supprimer ton compte</h3><p>À tout moment depuis « Mes trophées », bouton « Supprimer mon compte » : ton compte et tes résultats en ligne sont effacés définitivement.</p>
     <h3>Contact</h3><p>${esc(CONTACT)}</p>
@@ -154,10 +155,11 @@ function accountCard(){
     <div class="acct-row"><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" aria-label="Code reçu par e-mail"><button class="btn btn-jaune" id="verifyOtp">Valider</button></div>
     <span class="small" id="acctMsg" role="status"></span>
     <button class="linkbtn" id="resend">Changer d’adresse ou recevoir un nouveau code</button></div>`;
+  const login = LB.mode === "login";
   return `<div class="acct">
-    <b>Crée ton compte en 10 secondes</b>
-    <span class="small">Pour apparaître au classement et retrouver ta progression sur tous tes appareils. Remplis d’abord ton prénom et ton agence ci-dessous, puis ton e-mail : tu reçois un code de connexion, sans mot de passe.</span>
-    <div class="acct-row"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton.email@exemple.fr" aria-label="Ton adresse e-mail"><button class="btn btn-jaune" id="sendLink">Recevoir</button></div>
+    <div class="toggle" role="group" aria-label="Compte"><button data-m="signup" aria-pressed="${!login}">Créer un compte</button><button data-m="login" aria-pressed="${login}">Se connecter</button></div>
+    <span class="small">${login ? "Tu as déjà un compte ? Saisis ton e-mail : tu reçois un code de connexion à 6 chiffres, sans mot de passe. Ton prénom, ton agence et ta progression seront récupérés." : "Pour apparaître au classement et retrouver ta progression sur tous tes appareils. Remplis d’abord ton prénom et ton agence ci-dessous, puis ton e-mail : tu reçois un code à 6 chiffres, sans mot de passe."}</span>
+    <div class="acct-row"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton.email@exemple.fr" aria-label="Ton adresse e-mail"><button class="btn btn-jaune" id="sendLink">Recevoir mon code</button></div>
     <span class="small" id="acctMsg" role="status"></span>
   </div>`;
 }
@@ -180,7 +182,7 @@ function home(){
       <input id="name" autocomplete="given-name" maxlength="24" value="${esc(S.name)}" placeholder="Ex. Robin">
     </div>
     <div class="field">
-      <label id="agl">Ton agence${sb ? " <span class=\"req\">obligatoire</span>" : ""}</label>
+      <label id="agl">Ton agence${sb && (ME || LB.mode !== "login") ? " <span class=\"req\">obligatoire</span>" : ""}</label>
       <div class="chips" role="group" aria-labelledby="agl">
         ${AGENCES.map(a=>`<button class="chip" data-a="${a}" aria-pressed="${S.agence===a}">${a}</button>`).join("")}
       </div>
@@ -199,6 +201,7 @@ function home(){
     $app.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.a === S.agence));
   });
   const keep = () => { S.name = document.getElementById("name").value.trim(); save(); pushScore(); };
+  $app.querySelectorAll(".acct .toggle button").forEach(b => b.onclick = () => { keep(); LB.mode = b.dataset.m; home(); });
   document.getElementById("play").onclick = () => {
     keep();
     if (ME && !AGENCES.includes(S.agence)) { const m = document.getElementById("agMsg"); if (m) m.textContent = "Choisis ton agence pour jouer."; document.getElementById("agl").scrollIntoView({block:"center"}); return; }
@@ -223,12 +226,12 @@ function home(){
   if (sl) sl.onclick = async () => {
     const em = document.getElementById("email").value.trim(), msg = document.getElementById("acctMsg");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.textContent = "Vérifie ton adresse e-mail."; return; }
-    if (!document.getElementById("name").value.trim()) { msg.textContent = "Indique ton prénom avant de créer ton compte."; document.getElementById("name").focus(); return; }
-    if (!AGENCES.includes(S.agence)) { msg.textContent = "Choisis ton agence avant de créer ton compte."; document.getElementById("agl").scrollIntoView({block:"center"}); return; }
+    if (LB.mode !== "login" && !document.getElementById("name").value.trim()) { msg.textContent = "Indique ton prénom avant de créer ton compte."; document.getElementById("name").focus(); return; }
+    if (LB.mode !== "login" && !AGENCES.includes(S.agence)) { msg.textContent = "Choisis ton agence avant de créer ton compte."; document.getElementById("agl").scrollIntoView({block:"center"}); return; }
     keep(); sl.disabled = true; msg.textContent = "Envoi en cours…";
-    const err = await sendLink(em);
+    const err = await sendLink(em, LB.mode !== "login");
     sl.disabled = false;
-    if (err) { msg.textContent = /rate|limit|security/i.test(err.message||"") ? "Trop de demandes pour l’instant. Réessaie dans quelques minutes." : "L’envoi n’a pas marché. Réessaie dans un instant."; return; }
+    if (err) { msg.textContent = /signup|not allowed|not found/i.test(err.message||"") ? "Aucun compte avec cette adresse : choisis « Créer un compte »." : /rate|limit|security/i.test(err.message||"") ? "Trop de demandes pour l’instant. Réessaie dans quelques minutes." : "L’envoi n’a pas marché. Réessaie dans un instant."; return; }
     LB.sent = em; home();
   };
 }
@@ -242,10 +245,11 @@ function map(mode){
     <h2>${jeu ? (S.name ? "À toi, "+esc(S.name) : "Niveaux") : "Révision"}</h2>
     ${jeu ? `<span class="pill">${fmt(totalPts())} pts</span>` : ""}
   </div>
-  ${jeu ? `<div class="nav3">
+  ${jeu ? `<div class="nav3${ME && ME.admin ? " nav4" : ""}">
       <button id="nLb"><span>🏅</span>Classement</button>
       <button id="nFi"><span>📘</span>Fiches</button>
       <button id="nTr"><span>🏆</span>Trophées</button>
+      ${ME && ME.admin ? `<button id="nAd"><span>🛠️</span>Admin</button>` : ""}
     </div>` : `<p class="small" style="margin:-6px 0 12px">Tous les niveaux sont ouverts, sans chrono. Les scores ne comptent pas.</p>`}
   <div class="map">
     ${LEVELS.map(lv=>{
@@ -263,6 +267,7 @@ function map(mode){
     document.getElementById("nLb").onclick = leaderboard;
     document.getElementById("nFi").onclick = () => fiches("map");
     document.getElementById("nTr").onclick = profile;
+    const na = document.getElementById("nAd"); if (na) na.onclick = admin;
   }
   $app.querySelectorAll(".lvl").forEach(b => b.onclick = () => {
     const n = +b.dataset.l;
@@ -346,6 +351,7 @@ function answer(k){
     if (navigator.vibrate) try { navigator.vibrate(120); } catch(e) {}
   }
   save();
+  if (G.mode !== "erreurs") logReponse(q, good, el);
   $app.querySelectorAll(".ans").forEach((b,i) => {
     b.disabled = true;
     if (G.opts[i].ok) b.classList.add("ok");
@@ -359,10 +365,11 @@ function answer(k){
     <div class="feedback ${good?"good":"bad"}">
       <h3>${title}${gain ? ` <span class="gain">+${gain}</span>` : ""}</h3>
       <p>${esc(q.x)}</p>
-      <button class="linkbtn" id="fiche">Voir la fiche ${esc(FAM[q.f])}</button>
+      <button class="linkbtn" id="fiche">Voir la fiche ${esc(FAM[q.f])}</button> <button class="linkbtn" id="report" style="margin-left:12px">Signaler une erreur</button>
       <button class="btn ${good?"btn-main":"btn-jaune"}" id="next">${last ? "Voir le résultat" : "Question suivante"}</button>
     </div>`;
   document.getElementById("fiche").onclick = () => openFiche(q.f);
+  document.getElementById("report").onclick = () => reportQuestion(q);
   const nx = document.getElementById("next"); nx.focus({preventScroll:true});
   nx.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"nearest"});
   nx.onclick = () => { if (last) end(); else { G.i++; question(); } };

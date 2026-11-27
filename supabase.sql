@@ -5,13 +5,18 @@
 create table if not exists public.joueurs (
   id uuid primary key references auth.users(id) on delete cascade,
   prenom text not null default 'Anonyme' check (char_length(prenom) between 1 and 24),
-  agence text not null default '' check (agence in ('', 'Bouney', 'Beaumartin', 'Batibois', 'Autre')),
+  agence text not null default '',
   total integer not null default 0 check (total between 0 and 999999),
   etoiles integer not null default 0 check (etoiles between 0 and 18),
   certifie boolean not null default false,
   progression jsonb not null default '{}'::jsonb,
   maj timestamptz not null default now()
 );
+
+-- Liste des agences autorisées (à mettre à jour ici et dans quiz-site/js/app.js)
+alter table public.joueurs drop constraint if exists joueurs_agence_check;
+alter table public.joueurs add constraint joueurs_agence_check
+  check (agence in ('', 'Bouney', 'Beaumartin', 'Batibois', 'DockBois', 'Autre'));
 
 -- 2. Les règles de sécurité : les joueurs connectés voient le classement,
 --    chacun ne crée, ne modifie et ne supprime que sa propre fiche

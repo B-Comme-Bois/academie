@@ -25,7 +25,7 @@ const BADGES = {
 
 /* ---------- Sauvegarde locale ---------- */
 const KEY = "bcb-quiz-v1";
-const fresh = () => ({name:"", agence:"", prog:{}, badges:[], fam:{}, theme:"", certDate:""});
+const fresh = () => ({name:"", nom:"", agence:"", prog:{}, badges:[], fam:{}, theme:"", certDate:""});
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch(e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
@@ -77,11 +77,12 @@ function mergeRemote(r){
 async function syncFromRemote(){
   if (!sb || !ME) return;
   try {
-    const {data, error} = await sb.from("joueurs").select("prenom,agence,progression").eq("id", ME.id).maybeSingle();
+    const {data, error} = await sb.from("joueurs").select("prenom,nom,agence,progression").eq("id", ME.id).maybeSingle();
     if (error) throw error;
     if (data) {
       mergeRemote(data.progression || {});
       if (data.prenom && data.prenom !== "Anonyme") S.name = data.prenom;
+      if (data.nom) S.nom = data.nom;
       if (data.agence) S.agence = data.agence;
       save();
     }
@@ -95,6 +96,7 @@ async function pushScore(force){
   const row = {
     id: ME.id,
     prenom: (S.name || "Anonyme").slice(0,24),
+    nom: (S.nom || "").slice(0,40),
     agence: AGENCES.includes(S.agence) ? S.agence : "",
     total: Math.min(totalPts(), 999999),
     etoiles: Math.min(totalStars(), 18),
@@ -102,7 +104,7 @@ async function pushScore(force){
     progression: {prog:S.prog, badges:S.badges, fam:S.fam, certDate:S.certDate},
     maj: new Date().toISOString()
   };
-  const sig = JSON.stringify([row.prenom, row.agence, row.progression]);
+  const sig = JSON.stringify([row.prenom, row.nom, row.agence, row.progression]);
   if (!force && sig === LB.last) return;
   try { const {error} = await sb.from("joueurs").upsert(row); if (!error) LB.last = sig; } catch(e) {}
 }
@@ -158,7 +160,7 @@ function accountCard(){
   const login = LB.mode === "login";
   return `<div class="acct">
     <div class="toggle" role="group" aria-label="Compte"><button data-m="signup" aria-pressed="${!login}">Créer un compte</button><button data-m="login" aria-pressed="${login}">Se connecter</button></div>
-    <span class="small">${login ? "Tu as déjà un compte ? Saisis ton e-mail : tu reçois un code de connexion à 6 chiffres, sans mot de passe. Ton prénom, ton agence et ta progression seront récupérés." : "Pour apparaître au classement et retrouver ta progression sur tous tes appareils. Remplis d’abord ton prénom et ton agence ci-dessous, puis ton e-mail : tu reçois un code à 6 chiffres, sans mot de passe."}</span>
+    <span class="small">${login ? "Tu as déjà un compte ? Saisis ton e-mail : tu reçois un code de connexion à 6 chiffres, sans mot de passe. Ton nom, ton agence et ta progression seront récupérés." : "Pour apparaître au classement et retrouver ta progression sur tous tes appareils. Remplis d’abord ton prénom, ton nom et ton agence ci-dessous, puis ton e-mail : tu reçois un code à 6 chiffres, sans mot de passe."}</span>
     <div class="acct-row"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton.email@exemple.fr" aria-label="Ton adresse e-mail"><button class="btn btn-jaune" id="sendLink">Recevoir mon code</button></div>
     <span class="small" id="acctMsg" role="status"></span>
   </div>`;
@@ -182,6 +184,10 @@ function home(){
       <input id="name" autocomplete="given-name" maxlength="24" value="${esc(S.name)}" placeholder="Ex. Robin">
     </div>
     <div class="field">
+      <label for="nom">Ton nom</label>
+      <input id="nom" autocomplete="family-name" maxlength="40" value="${esc(S.nom || "")}" placeholder="Ex. Bouney">
+    </div>
+    <div class="field">
       <label id="agl">Ton agence${sb && (ME || LB.mode !== "login") ? " <span class=\"req\">obligatoire</span>" : ""}</label>
       <div class="chips" role="group" aria-labelledby="agl">
         ${AGENCES.map(a=>`<button class="chip" data-a="${a}" aria-pressed="${S.agence===a}">${a}</button>`).join("")}
@@ -200,10 +206,11 @@ function home(){
     const m = document.getElementById("agMsg"); if (m) m.textContent = "";
     $app.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.a === S.agence));
   });
-  const keep = () => { S.name = document.getElementById("name").value.trim(); save(); pushScore(); };
+  const keep = () => { S.name = document.getElementById("name").value.trim(); S.nom = document.getElementById("nom").value.trim(); save(); pushScore(); };
   $app.querySelectorAll(".acct .toggle button").forEach(b => b.onclick = () => { keep(); LB.mode = b.dataset.m; home(); });
   document.getElementById("play").onclick = () => {
     keep();
+    if (ME && (!S.name || !S.nom)) { const m = document.getElementById("agMsg"); if (m) m.textContent = "Indique ton prénom et ton nom pour jouer."; document.getElementById(S.name ? "nom" : "name").focus(); return; }
     if (ME && !AGENCES.includes(S.agence)) { const m = document.getElementById("agMsg"); if (m) m.textContent = "Choisis ton agence pour jouer."; document.getElementById("agl").scrollIntoView({block:"center"}); return; }
     map("jeu");
   };
@@ -227,6 +234,7 @@ function home(){
     const em = document.getElementById("email").value.trim(), msg = document.getElementById("acctMsg");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.textContent = "Vérifie ton adresse e-mail."; return; }
     if (LB.mode !== "login" && !document.getElementById("name").value.trim()) { msg.textContent = "Indique ton prénom avant de créer ton compte."; document.getElementById("name").focus(); return; }
+    if (LB.mode !== "login" && !document.getElementById("nom").value.trim()) { msg.textContent = "Indique ton nom avant de créer ton compte."; document.getElementById("nom").focus(); return; }
     if (LB.mode !== "login" && !AGENCES.includes(S.agence)) { msg.textContent = "Choisis ton agence avant de créer ton compte."; document.getElementById("agl").scrollIntoView({block:"center"}); return; }
     keep(); sl.disabled = true; msg.textContent = "Envoi en cours…";
     const err = await sendLink(em, LB.mode !== "login");
@@ -444,7 +452,7 @@ async function loadLB(){
   const timer = setTimeout(() => { if (LB.state === "loading") { LB.state = "slow"; refreshLB(); } }, 10000);
   try {
     await pushScore();
-    const {data, error} = await sb.from("joueurs").select("id,prenom,agence,total,etoiles,certifie").gt("total", 0).order("total", {ascending:false}).limit(200);
+    const {data, error} = await sb.from("joueurs").select("id,prenom,nom,agence,total,etoiles,certifie").gt("total", 0).order("total", {ascending:false}).limit(200);
     clearTimeout(timer);
     if (error) throw error;
     LB.rows = data || []; LB.state = "ready";
@@ -465,7 +473,7 @@ function leaderboard(){
       body = rows.length ? `<div class="lb">${rows.map((r,i)=>`
           <div class="lbrow${r.id===ME.id?" me":""}">
             <span class="rank${i<3?" r"+(i+1):""}">${i+1}</span>
-            <span class="lbname"><b>${esc(r.prenom||"Anonyme")}${r.certifie?" 🎓":""}</b><small>${esc(r.agence||"—")} · ${Number(r.etoiles)||0} ★</small></span>
+            <span class="lbname"><b>${esc(r.prenom||"Anonyme")}${r.nom ? " " + esc(r.nom.trim().charAt(0).toUpperCase()) + "." : ""}${r.certifie?" 🎓":""}</b><small>${esc(r.agence||"—")} · ${Number(r.etoiles)||0} ★</small></span>
             <span class="lbpts">${fmt(r.total)} pts</span>
           </div>`).join("")}</div>`
         : `<div class="note">Personne n’a encore de score${lbFilter!=="Toutes"?" pour "+esc(lbFilter):""}. Joue un niveau pour ouvrir le bal.</div>`;
@@ -588,7 +596,7 @@ function certificate(){
     <div class="k">Certificat</div>
     <h2>Expert panneaux<br>d’agencement</h2>
     <p>décerné à</p>
-    <div class="who">${esc(S.name || "Expert anonyme")}</div>
+    <div class="who">${esc([S.name, S.nom].filter(Boolean).join(" ") || "Expert anonyme")}</div>
     ${S.agence && S.agence!=="Autre" ? `<p><b>${esc(S.agence)}</b></p>` : ""}
     <div class="cstars">${Array.from({length:15},(_,i)=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<st?'#FCD415':'#E6D9CE'}"/></svg>`).join("")}</div>
     <p>${st}/15 étoiles · ${fmt(totalPts())} points</p>

@@ -1,0 +1,35 @@
+name: Réveil Supabase
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # tous les 3 jours vers 7 h (heure de Paris)
+  workflow_dispatch:          # bouton « Run workflow » pour le lancer à la main
+
+permissions:
+  contents: write
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Réveiller la base Supabase
+        env:
+          SUPABASE_URL: https://yudbpqktalngxjddgwlc.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1ZGJwcWt0YWxuZ3hqZGRnd2xjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDYzMzgsImV4cCI6MjExMTM4MjMzOH0.O1DEhdZj1oykdg72PharixmENnVVxJ2i4tez7zn41nA
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "Réponse Supabase : $code"
+          test "$code" = "200"
+
+      - name: Noter le passage (garde la tâche active)
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/dernier-reveil.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/dernier-reveil.txt
+          git commit -m "Réveil Supabase" || echo "Rien à noter"
+          git push

@@ -150,10 +150,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
 function accountCard(){
   if (!sb) return "";
   if (ME) return `<div class="acct"><span>✅ Connecté : <b>${esc(ME.email)}</b></span></div>`;
-  if (LB.sent) return `<div class="acct"><b>Lien envoyé à ${esc(LB.sent)}</b><span class="small">Ouvre l’e-mail sur cet appareil et touche le lien pour te connecter. Pense à regarder dans les indésirables.</span><button class="linkbtn" id="resend">Changer d’adresse</button></div>`;
+  if (LB.sent) return `<div class="acct"><b>Code envoyé à ${esc(LB.sent)}</b><span class="small">Tape le code à 6 chiffres reçu par e-mail (pense à regarder dans les indésirables).</span>
+    <div class="acct-row"><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" aria-label="Code reçu par e-mail"><button class="btn btn-jaune" id="verifyOtp">Valider</button></div>
+    <span class="small" id="acctMsg" role="status"></span>
+    <button class="linkbtn" id="resend">Changer d’adresse ou recevoir un nouveau code</button></div>`;
   return `<div class="acct">
     <b>Crée ton compte en 10 secondes</b>
-    <span class="small">Pour apparaître au classement et retrouver ta progression sur tous tes appareils. Remplis d’abord ton prénom et ton agence ci-dessous, puis ton e-mail : tu reçois un lien de connexion, sans mot de passe.</span>
+    <span class="small">Pour apparaître au classement et retrouver ta progression sur tous tes appareils. Remplis d’abord ton prénom et ton agence ci-dessous, puis ton e-mail : tu reçois un code de connexion, sans mot de passe.</span>
     <div class="acct-row"><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton.email@exemple.fr" aria-label="Ton adresse e-mail"><button class="btn btn-jaune" id="sendLink">Recevoir</button></div>
     <span class="small" id="acctMsg" role="status"></span>
   </div>`;
@@ -206,6 +209,16 @@ function home(){
   const tp = document.getElementById("toProfile"); if (tp) tp.onclick = () => { keep(); profile(); };
   document.getElementById("priv").onclick = privacy;
   const rs = document.getElementById("resend"); if (rs) rs.onclick = () => { LB.sent = ""; keep(); home(); };
+  const vo = document.getElementById("verifyOtp");
+  if (vo) vo.onclick = async () => {
+    const code = document.getElementById("otp").value.replace(/\D/g, ""), msg = document.getElementById("acctMsg");
+    if (code.length < 6) { msg.textContent = "Le code fait 6 chiffres."; return; }
+    vo.disabled = true; msg.textContent = "Vérification…";
+    const {error} = await sb.auth.verifyOtp({email: LB.sent, token: code, type: "email"});
+    vo.disabled = false;
+    if (error) { msg.textContent = "Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code."; return; }
+    LB.sent = ""; home();
+  };
   const sl = document.getElementById("sendLink");
   if (sl) sl.onclick = async () => {
     const em = document.getElementById("email").value.trim(), msg = document.getElementById("acctMsg");

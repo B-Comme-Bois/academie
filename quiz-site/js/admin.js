@@ -144,16 +144,16 @@ function admVue(){
 function admJoueurs(){
   const q = ADM.q.toLowerCase();
   const L = ADM.j.filter(r => (ADM.ag === "Toutes" || r.agence === ADM.ag) &&
-    (!q || (r.prenom||"").toLowerCase().includes(q) || (r.email||"").toLowerCase().includes(q)));
+    (!q || (r.prenom||"").toLowerCase().includes(q) || (r.nom||"").toLowerCase().includes(q) || (r.email||"").toLowerCase().includes(q)));
   return `
-  <input class="search" id="admQ" type="search" placeholder="Rechercher un prénom ou un e-mail" value="${esc(ADM.q)}" aria-label="Rechercher un joueur">
+  <input class="search" id="admQ" type="search" placeholder="Rechercher un nom, un prénom ou un e-mail" value="${esc(ADM.q)}" aria-label="Rechercher un joueur">
   <div class="chips" style="margin-bottom:12px" role="group" aria-label="Filtrer par agence">
     ${["Toutes"].concat(AGENCES).map(a=>`<button class="chip" data-ag="${a}" aria-pressed="${ADM.ag===a}">${a}</button>`).join("")}
   </div>
   <button class="btn btn-sec" id="admCsv" style="margin-bottom:12px">Exporter la liste pour Excel (${L.length})</button>
   ${L.length ? L.map(r => `
     <div class="arow">
-      <div class="top"><div><b>${esc(r.prenom || "Sans prénom")}${r.certifie ? " 🎓" : ""}</b><small>${esc(r.email || "")}</small></div>
+      <div class="top"><div><b>${esc([r.prenom, r.nom].filter(Boolean).join(" ") || "Sans nom")}${r.certifie ? " 🎓" : ""}</b><small>${esc(r.email || "")}</small></div>
       <div style="text-align:right"><b style="color:var(--terra)">${fmt(r.total)} pts</b><small>${Number(r.etoiles)||0} ★</small></div></div>
       <small>${esc(r.agence || "Sans agence")} · inscrit le ${fmtDate(r.inscrit)} · dernière connexion ${fmtDate(r.derniere_connexion)}</small>
       ${r.id !== ME.id ? `<div class="acts"><button class="linkbtn danger" data-del="${esc(r.id)}">Supprimer ce compte</button></div>` : `<div class="acts"><span class="tag-ok">C’est toi</span></div>`}
@@ -191,7 +191,7 @@ function admBind(){
   const csv = document.getElementById("admCsv"); if (csv) csv.onclick = admExport;
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     const r = ADM.j.find(x => x.id === b.dataset.del); if (!r) return;
-    if (!confirm(`Supprimer définitivement le compte de ${r.prenom || "ce joueur"} (${r.email}) ?\n\nSes scores, sa progression et ses réponses seront effacés. Cette action est irréversible.`)) return;
+    if (!confirm(`Supprimer définitivement le compte de ${[r.prenom, r.nom].filter(Boolean).join(" ") || "ce joueur"} (${r.email}) ?\n\nSes scores, sa progression et ses réponses seront effacés. Cette action est irréversible.`)) return;
     b.disabled = true;
     const {error} = await sb.rpc("admin_supprimer_compte", {cible: r.id});
     if (error) { b.disabled = false; alert("La suppression n’a pas marché. Réessaie dans un instant."); return; }
@@ -217,10 +217,10 @@ function admBind(){
 function admExport(){
   const q = ADM.q.toLowerCase();
   const L = ADM.j.filter(r => (ADM.ag === "Toutes" || r.agence === ADM.ag) &&
-    (!q || (r.prenom||"").toLowerCase().includes(q) || (r.email||"").toLowerCase().includes(q)));
+    (!q || (r.prenom||"").toLowerCase().includes(q) || (r.nom||"").toLowerCase().includes(q) || (r.email||"").toLowerCase().includes(q)));
   const cell = v => { const s = String(v == null ? "" : v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
-  const head = ["Prénom","E-mail","Agence","Points","Étoiles","Certifié","Inscrit le","Dernière connexion"];
-  const lines = [head.join(";")].concat(L.map(r => [r.prenom, r.email, r.agence, r.total, r.etoiles, r.certifie ? "oui" : "non", fmtDate(r.inscrit), fmtDate(r.derniere_connexion)].map(cell).join(";")));
+  const head = ["Nom","Prénom","E-mail","Agence","Points","Étoiles","Certifié","Inscrit le","Dernière connexion"];
+  const lines = [head.join(";")].concat(L.map(r => [r.nom, r.prenom, r.email, r.agence, r.total, r.etoiles, r.certifie ? "oui" : "non", fmtDate(r.inscrit), fmtDate(r.derniere_connexion)].map(cell).join(";")));
   const blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

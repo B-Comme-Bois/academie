@@ -23,7 +23,8 @@
   document.head.appendChild(st);
 })();
 
-function bienJoue(gain){
+function bienJoue(gain, mot, sous){
+  mot = mot || "Bien joué";
   const old = document.getElementById("bjFx"); if (old) old.remove();
   const w = document.createElement("div");
   w.className = "bj-wrap"; w.id = "bjFx"; w.setAttribute("aria-hidden", "true");
@@ -34,7 +35,7 @@ function bienJoue(gain){
         <span style="--c:#F08A2B;width:58px;animation-delay:.38s"></span>
         <span style="--c:#DE1729;width:66px;animation-delay:.46s"></span>
       </div>
-      <div class="bj-txt"><div class="c">comme</div><div class="b">Bien joué</div>${gain > 0 ? `<div class="p">+${fmt(gain)} pts</div>` : ""}</div>
+      <div class="bj-txt"><div class="c">comme</div><div class="b">${mot}</div>${sous ? `<div class="p">${sous}</div>` : gain > 0 ? `<div class="p">+${fmt(gain)} pts</div>` : ""}</div>
     </div></div>`;
   for (let i = 0; i < 6; i++) {
     const s = document.createElement("span"); s.className = "bj-smoke";
@@ -50,5 +51,29 @@ const _aBJ = window.answer;
 window.answer = function(k){
   const avant = G ? {ok: G.ok, score: G.score, done: G.done} : null;
   _aBJ(k);
-  if (avant && !avant.done && G && G.ok > avant.ok) bienJoue(G.score - avant.score);
+  if (avant && !avant.done && G && G.ok > avant.ok) {
+    const g = G.score - avant.score;
+    if (G.streak >= 5 && G.streak % 5 === 0) bienJoue(g, "Brillant", `Série de ${G.streak} · +${fmt(g)} pts`);
+    else bienJoue(g);
+  }
 };
+
+/* Déclinaisons : « B comme Bravo » (sans-faute) et « B comme Boss » (victoire en duel) */
+const _eBJ = window.end;
+window.end = function(){
+  const sansFaute = G && !G.duel && !G.defi && G.mode === "jeu" && G.qs && G.ok === G.qs.length;
+  const r = _eBJ();
+  if (sansFaute) setTimeout(() => bienJoue(0, "Bravo", "Sans faute !"), 2500);
+  return r;
+};
+if (typeof showResult === "function") {
+  const _srBJ = showResult;
+  showResult = function(){
+    const avant = DUEL.screen;
+    _srBJ();
+    if (avant === "resultat" && DUEL.screen === "fini") {
+      const h = $app.querySelector(".end h2");
+      if (h && /Victoire/.test(h.textContent)) setTimeout(() => bienJoue(0, "Boss", "Duel gagné !"), 400);
+    }
+  };
+}

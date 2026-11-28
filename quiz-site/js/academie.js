@@ -127,3 +127,58 @@ window.home = function(){
 };
 document.title = "L’académie B comme bois";
 if ($app.querySelector(".home")) window.home();
+
+/* ---------- Fiches rangées par famille et sous-famille ---------- */
+const FICHES_SF = {
+  agencement: [
+    ["Stratifiés, mélaminés, compacts, chants", ["mel","strat","compact","hdf"]],
+    ["Essences fines", ["essf","placage"]],
+    ["Panneaux bois massifs", ["about","nonabout","troisplis"]],
+    ["Plans de travail", ["ptagglo","solid"]],
+    ["Panneaux déco", []],
+    ["Panneaux bruts et techniques", ["composite"]]
+  ]
+};
+let FICHE_FAM = "agencement";
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+  .fam-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+  .fam-chips .chip{flex:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .fam-chips .chip i{width:10px;height:10px;border-radius:50%;background:var(--fc);display:inline-block}
+  .fam-chips .chip[aria-pressed="true"]{background:var(--fc);color:#fff}
+  .fam-chips .chip[aria-pressed="true"] i{background:#fff}
+  .sfh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin:20px 0 10px}
+  .sfh span{width:6px;height:20px;border-radius:3px;background:var(--fc);flex:none}
+  .sfh small{font-weight:600;color:var(--muted);font-size:12px}
+  @media (min-width:900px){ .fam-chips{flex-wrap:wrap;overflow:visible} .app:has(.fam-chips){max-width:1080px} }`;
+  document.head.appendChild(st);
+})();
+
+window.fiches = function(from){
+  stopTimer(); onLB = null; CUR = null;
+  const f = FAMILLES.find(x => x.id === FICHE_FAM) || FAMILLES[0];
+  const groups = FICHES_SF[f.id];
+  const card = k => `<button class="fcard" data-f="${k}"><span class="fi"><img src="${IMG[FICHES[k].img]}" alt=""></span><b>${FAM[k]}</b><small>${FICHES[k].aspect}</small></button>`;
+  const body = groups
+    ? groups.map(([t, keys]) => `<h3 class="sfh" style="--fc:${f.c}"><span></span>${esc(t)}${keys.length ? "" : " <small>· fiches à venir</small>"}</h3>` + (keys.length ? `<div class="fgrid">${keys.map(card).join("")}</div>` : "")).join("")
+    : `<div class="note">Les fiches ${esc(f.nom)} arriveront avec le module. Sous-familles prévues :</div>
+       ${f.sf.map(s => `<h3 class="sfh" style="--fc:${f.c}"><span></span>${esc(s)}</h3>`).join("")}`;
+  $app.innerHTML = `
+  <div class="topbar">
+    <button class="icon-btn" id="back" aria-label="Retour">←</button>
+    <h2>Fiches produits</h2>
+  </div>
+  <div class="chips fam-chips" role="group" aria-label="Familles de produits">
+    ${FAMILLES.map(x => `<button class="chip" data-ff="${x.id}" style="--fc:${x.c}" aria-pressed="${x.id === f.id}"><i></i>${esc(x.nom)}</button>`).join("")}
+  </div>
+  ${body}`;
+  document.getElementById("back").onclick = () => from === "home" ? window.home() : map("jeu");
+  $app.querySelectorAll("[data-ff]").forEach(b => b.onclick = () => { FICHE_FAM = b.dataset.ff; window.fiches(from); });
+  $app.querySelectorAll(".fcard").forEach(b => b.onclick = () => openFiche(b.dataset.f));
+  const cur = $app.querySelector('[data-ff][aria-pressed="true"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({block:"nearest", inline:"center"});
+  window.scrollTo(0,0);
+};
+const _homeF = window.home;
+window.home = function(){ _homeF(); const b = document.getElementById("fiches"); if (b) b.textContent = "Fiches produits"; };
+if ($app.querySelector(".home")) window.home();

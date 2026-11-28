@@ -5,6 +5,15 @@
   .lvl:not(.locked):hover,.fcard:hover,.nav3 button:hover{transform:translateY(-2px)}
   .lvl,.fcard,.nav3 button{transition:transform .12s}
 }
+
+/* ---------- Mes trophées : colonnes alignées (nom, étoiles, points) ---------- */
+.card .row:has(.stars){display:grid;grid-template-columns:minmax(0,1fr) auto 72px;column-gap:16px;align-items:center}
+.card .row:has(.stars) .stars{margin-top:0}
+.card .row:has(.stars) b{text-align:right}
+/* Réussite par panneau : barres alignées aussi */
+.card .famrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 48px;column-gap:12px;align-items:center}
+.card .famrow .bar{max-width:none}
+
 @media (min-width:900px){
   .app{max-width:1080px;padding:32px 40px 72px}
   /* Accueil en deux colonnes */

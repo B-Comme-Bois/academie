@@ -1,7 +1,7 @@
 {
-  "name": "Quiz panneaux d’agencement – B comme bois",
+  "name": "L’académie B comme bois",
   "short_name": "B comme bois",
-  "description": "Le quiz des panneaux d’agencement B comme bois.",
+  "description": "Apprends les produits B comme bois en jouant : agencement, sols, bardage, terrasse…",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

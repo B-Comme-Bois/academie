@@ -300,3 +300,62 @@ function tidyEnd(){
 }
 const _endT = window.end;
 window.end = function(){ const r = _endT(); tidyEnd(); return r; };
+
+/* ---------- Connexion simplifiée ---------- */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+  .home.simple{display:flex!important;flex-direction:column;align-items:stretch!important;gap:18px;max-width:520px;margin:0 auto}
+  .home.simple .home-top{justify-content:flex-start;gap:12px}
+  .home.simple .logo{width:44px;height:44px}
+  .home.simple .hh{font-size:22px;font-weight:800;margin:0;flex:1}
+  .home.simple .alt{text-align:center;font-size:14px;color:var(--muted)}
+  .home.simple .alt .linkbtn{font-size:14px;margin:0}`;
+  document.head.appendChild(st);
+})();
+const profilComplet = () => !!(S.name && S.nom && AGENCES.includes(S.agence));
+const _homeS = window.home;
+window.home = function(){
+  if (ME && profilComplet()) return academie();
+  _homeS();
+  const h = $app.querySelector(".home"); if (!h) return;
+  h.classList.add("simple");
+  const login = !ME && LB.mode === "login";
+  const hero = h.querySelector(".hero"); if (hero) hero.remove();
+  const t = h.querySelector(".title"); if (t && t.parentElement !== h) t.parentElement.remove();
+  const inst = $app.querySelector(".install"); if (inst) inst.remove();
+  const tp = document.getElementById("toProfile"); if (tp) tp.remove();
+  const top = h.querySelector(".home-top");
+  if (top) top.insertAdjacentHTML("beforeend", `<h1 class="hh">${ME ? "Complète ton profil" : LB.sent ? "Vérifie tes e-mails" : login ? "Me connecter" : "Créer mon compte"}</h1>`);
+  const fields = [...h.querySelectorAll(".field")];
+  const acct = h.querySelector(".acct");
+  if (ME) { if (acct) acct.remove(); }
+  else if (LB.sent || login) { fields.forEach(f => f.style.display = "none"); }
+  else if (acct && fields.length) { fields[fields.length - 1].after(acct); }
+  const help = acct && acct.querySelector(":scope > span.small");
+  if (help && !LB.sent) help.textContent = login ? "Saisis ton e-mail : tu reçois un code à 6 chiffres, sans mot de passe. Ta progression sera récupérée." : "Saisis ton e-mail : tu reçois un code à 6 chiffres pour valider ton compte, sans mot de passe.";
+  const req = h.querySelector(".req"); if (req) req.remove();
+  ["rev", "fiches"].forEach(id => { const b = document.getElementById(id); if (b) b.remove(); });
+  const play = document.getElementById("play");
+  const stack = h.querySelector(".stack");
+  if (play && !ME) {
+    play.className = "linkbtn"; play.textContent = "Jouer sans compte";
+    const p = document.createElement("p"); p.className = "alt"; p.append("Pas envie de créer un compte ? ", play);
+    if (stack) stack.replaceWith(p);
+    p.insertAdjacentHTML("beforeend", `<br><span class="small">Tes scores resteront seulement sur cet appareil.</span>`);
+  } else if (play) { play.textContent = "Continuer"; }
+  window.scrollTo(0,0);
+};
+
+/* L’encart d’installation passe dans l’académie */
+const _acadI = academie;
+academie = function(){
+  _acadI();
+  const card = typeof installCard === "function" ? installCard() : "";
+  const bar = $app.querySelector(".topbar"); if (!card || !bar) return;
+  bar.insertAdjacentHTML("afterend", card);
+  const di = document.getElementById("doInstall");
+  if (di) di.onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e) {} installEvt = null; academie(); };
+  const ci = document.getElementById("closeInstall");
+  if (ci) ci.onclick = () => { try { localStorage.setItem("bcb-install-ferme", "1"); } catch(e) {} academie(); };
+};

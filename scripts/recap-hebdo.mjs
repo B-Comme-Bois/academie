@@ -5,7 +5,8 @@ const TEST = (process.env.TEST_EMAIL || "").trim().toLowerCase();
 const SITE = "https://b-comme-bois.github.io/quiz/";
 const AGENCES = ["Bouney", "Beaumartin", "Batibois", "DockBois"];
 if (!SB || !KEY || !BREVO) { console.error("Secrets manquants : SUPABASE_SERVICE_KEY et/ou BREVO_API_KEY."); process.exit(1); }
-const H = {apikey: KEY, Authorization: `Bearer ${KEY}`};
+// Nouvelle clé secrète (sb_secret_…) : en-tête apikey seul ; ancienne clé service_role (JWT) : apikey + Authorization
+const H = KEY.startsWith("sb_") ? {apikey: KEY} : {apikey: KEY, Authorization: `Bearer ${KEY}`};
 const jour = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const today = jour(new Date()), hier = jour(new Date(Date.now() - 86400000));
 const semaine = (() => { const d = new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); })();

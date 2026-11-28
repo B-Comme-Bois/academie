@@ -182,3 +182,74 @@ window.fiches = function(from){
 const _homeF = window.home;
 window.home = function(){ _homeF(); const b = document.getElementById("fiches"); if (b) b.textContent = "Fiches produits"; };
 if ($app.querySelector(".home")) window.home();
+
+/* ---------- Page d’ouverture : présentation de l’académie ---------- */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+  .land{display:flex;flex-direction:column;gap:22px;padding-top:4px}
+  .land-hero{position:relative;border-radius:24px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;background:#1D1D1B}
+  .land-hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+  .land-hero .in{position:relative;padding:22px;color:#fff}
+  .land-hero .lg{width:72px;height:72px;margin-bottom:14px;background:#fff;border-radius:50%;padding:4px}
+  .land-hero h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+  .land-hero p{margin:10px 0 0;font-size:16px;opacity:.92;max-width:520px}
+  .land h2.h{font-size:18px;font-weight:800;margin:0 0 -6px}
+  .steps{display:grid;grid-template-columns:1fr;gap:10px}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border-radius:16px;padding:14px}
+  .step .si{flex:none;width:46px;height:46px;border-radius:14px;background:#FCD415;display:grid;place-items:center;font-size:22px}
+  .step b{display:block;font-size:15px}
+  .step span{font-size:13px;color:var(--muted)}
+  .land-fams{display:flex;flex-wrap:wrap;gap:8px}
+  .land-fams span{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  .land-fams i{width:10px;height:10px;border-radius:50%;background:var(--fc)}
+  .land-foot{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+  @media (min-width:900px){
+    .land{display:grid;grid-template-columns:1.1fr 1fr;column-gap:40px;row-gap:20px;align-items:start}
+    .land-hero{grid-row:1 / span 6;min-height:620px;position:sticky;top:24px}
+    .land-hero h1{font-size:46px}
+    .land > *:not(.land-hero){grid-column:2}
+  }`;
+  document.head.appendChild(st);
+})();
+
+function accueil(){
+  stopTimer(); onLB = null; CUR = null; ACAD.inMod = false;
+  const connu = !!ME;
+  $app.innerHTML = `
+  <section class="land">
+    <div class="land-hero">
+      <img class="bg" src="${IMG.hero}" alt="">
+      <div class="in">
+        <img class="lg" src="${IMG.logo}" alt="B comme bois">
+        <h1>L’académie<br>B comme bois</h1>
+        <p>Apprends nos produits en jouant : agencement, sols, bardage, terrasse… Deviens l’expert que tes clients viennent chercher.</p>
+      </div>
+    </div>
+    <h2 class="h">Comment ça marche</h2>
+    <div class="steps">
+      <div class="step"><span class="si" aria-hidden="true">📚</span><div><b>9 familles de produits</b><span>Les mêmes que sur le site bcommebois.fr, avec des fiches pour réviser chaque produit.</span></div></div>
+      <div class="step"><span class="si" aria-hidden="true">🎯</span><div><b>Des quiz courts et ludiques</b><span>10 questions par partie, des étoiles, des badges et un défi chaque semaine, le même pour tous.</span></div></div>
+      <div class="step"><span class="si" aria-hidden="true">🏆</span><div><b>Ton certificat d’expert</b><span>Réussis chaque module, grimpe au classement et fais gagner ton agence.</span></div></div>
+    </div>
+    <div class="land-fams" aria-label="Les 9 familles">${FAMILLES.map(f => `<span style="--fc:${f.c}"><i></i>${esc(f.nom)}</span>`).join("")}</div>
+    <div class="stack">
+      <button class="btn btn-main" id="landGo">${connu ? "Continuer" + (S.name ? ", " + esc(S.name) : "") : "Commencer"}</button>
+      ${connu ? "" : `<button class="btn btn-sec" id="landLogin">J’ai déjà un compte</button>`}
+    </div>
+    <p class="land-foot">Bouney · Beaumartin · Batibois · DockBois</p>
+  </section>`;
+  document.getElementById("landGo").onclick = () => { if (ME) academie(); else { LB.mode = "signup"; window.home(); } };
+  const ll = document.getElementById("landLogin"); if (ll) ll.onclick = () => { LB.mode = "login"; window.home(); };
+  window.scrollTo(0,0);
+  if (!connu) setTimeout(() => { if (ME && document.getElementById("landLogin")) accueil(); }, 1500);
+}
+const _homeL = window.home;
+window.home = function(){
+  _homeL();
+  const top = $app.querySelector(".home-top");
+  if (top && !document.getElementById("toLand")) top.insertAdjacentHTML("afterbegin", `<button class="icon-btn" id="toLand" aria-label="Présentation de l’académie">←</button>`);
+  const tl = document.getElementById("toLand"); if (tl) tl.onclick = accueil;
+  window.scrollTo(0,0);
+};
+if ($app.querySelector(".home")) accueil();

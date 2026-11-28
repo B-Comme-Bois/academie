@@ -1,0 +1,27 @@
+name: Récap du lundi
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # chaque lundi vers 7 h (heure de Paris)
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: "Envoyer seulement à cette adresse (laisser vide pour tout le monde)"
+        required: false
+        default: ""
+
+jobs:
+  recap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Envoyer le récap
+        env:
+          SUPABASE_URL: https://yudbpqktalngxjddgwlc.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
+        run: node scripts/recap-hebdo.mjs

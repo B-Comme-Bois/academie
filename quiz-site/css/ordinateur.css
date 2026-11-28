@@ -1,3 +1,6 @@
+/* ---------- Logo : toujours sur fond blanc (lisible en mode sombre) ---------- */
+img.logo,.cert img,.land-hero .lg{background:#FFFFFF;border-radius:50%;padding:4px;box-sizing:border-box}
+
 /* ---------- Format ordinateur ---------- */
 @media (hover:hover){
   .btn:hover{filter:brightness(1.05)}

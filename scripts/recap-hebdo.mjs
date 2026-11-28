@@ -58,7 +58,7 @@ function email(j){
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F0EA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><tr><td align="center">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border-radius:18px;overflow:hidden">
     <tr><td style="background:#FCD415;height:8px;font-size:0;line-height:0">&nbsp;</td></tr>
-    <tr><td align="center" style="padding:26px 28px 6px"><img src="${SITE}quiz-site/img/logo.png" width="84" height="84" alt="B comme bois" style="display:block;border:0"></td></tr>
+    <tr><td align="center" style="padding:26px 28px 6px"><table role="presentation" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:50%"><tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:50%;padding:6px"><img src="${SITE}quiz-site/img/logo.png" width="84" height="84" alt="B comme bois" style="display:block;border:0;background:#FFFFFF;border-radius:50%"></td></tr></table></td></tr>
     <tr><td align="center" style="padding:6px 28px 18px"><p style="margin:0;font-size:12px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:#C77660">L’académie B comme bois</p>
       <h1 style="margin:10px 0 0;font-size:23px;color:#1D1D1B">Bonjour ${esc(j.prenom || "")}, ta semaine commence&nbsp;!</h1></td></tr>
     ${blocs}

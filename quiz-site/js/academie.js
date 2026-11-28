@@ -51,10 +51,10 @@ function agencementProgress(){
 function famCard(f){
   if (f.dispo) {
     const p = agencementProgress();
-    return `<button class="fam" data-fam="${f.id}" style="--fc:${f.c}">
+    return `<button class="fam big" data-fam="${f.id}" style="--fc:${f.c}">
       <span class="fico" aria-hidden="true">${f.ico}</span>
       <span style="flex:1;min-width:0;width:100%"><h3>${f.nom}</h3><span class="sf" style="display:block">${f.sf.join(" · ")}</span>
-        <span class="fstate"><span class="fbar"><span style="width:${p.done*20}%"></span></span>${p.done}/5 niveaux · ${p.stars} ★${certified() ? ` <span class="cert">🎓 Certifié</span>` : ""}</span></span>
+        <span class="fstate"><span class="fbar"><span style="width:${p.done*20}%"></span></span>${p.done}/5 niveaux · ${p.stars} ★${certified() ? ` <span class="cert">🎓 Certifié</span>` : ""}<span class="go-mod">${p.done ? "Continuer" : "Commencer"} →</span></span></span>
     </button>`;
   }
   return `<button class="fam soon" data-fam="${f.id}" style="--fc:${f.c}">
@@ -82,8 +82,9 @@ function academie(){
     <span class="ico" aria-hidden="true">🎯</span>
     <span style="flex:1;min-width:0"><h3>Défi de la semaine ${DEFI.num}</h3><p id="defiSt">${esc(defiStatus())}</p></span>
     <span class="go">${DEFI.mine ? "Rejouer" : "Jouer"}</span></button>
-  <p class="acad-intro">Les 9 familles de produits B comme bois, rangées comme sur le site. Choisis un module pour commencer.</p>
-  <div class="fams">${FAMILLES.map(famCard).join("")}</div>`;
+  <div class="fams">${FAMILLES.filter(f => f.dispo).map(famCard).join("")}</div>
+  <h3 class="avenir-h">À venir</h3>
+  <div class="avenir">${FAMILLES.filter(f => !f.dispo).map(f => `<button class="av" data-fam="${f.id}" style="--fc:${f.c}"><span aria-hidden="true">${f.ico}</span>${esc(f.nom)}</button>`).join("")}</div>`;
   document.getElementById("back").onclick = () => window.home();
   document.getElementById("nLb").onclick = () => leaderboard();
   document.getElementById("nFi").onclick = () => fiches("map");
@@ -94,7 +95,7 @@ function academie(){
     const st = document.getElementById("defiSt"); if (st) st.textContent = defiStatus();
     const go = $app.querySelector("#defiGo .go"); if (go && DEFI.mine) go.textContent = "Rejouer";
   });
-  $app.querySelectorAll(".fam").forEach(b => b.onclick = () => {
+  $app.querySelectorAll(".fam, .av").forEach(b => b.onclick = () => {
     const f = FAMILLES.find(x => x.id === b.dataset.fam); if (!f) return;
     if (f.dispo) { ACAD.inMod = true; window.map("jeu"); return; }
     openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:32px">${f.ico}</span><h2 style="margin:0">${f.nom}</h2></div>
@@ -253,3 +254,49 @@ window.home = function(){
   window.scrollTo(0,0);
 };
 if ($app.querySelector(".home")) accueil();
+
+/* ---------- Allègement : académie et fin de niveau ---------- */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+  .fams{grid-template-columns:1fr!important}
+  .fam.big{padding:20px 20px 20px 24px}
+  .fam.big .fico{width:56px;height:56px;font-size:28px}
+  .fam.big h3{font-size:20px}
+  .fam.big .sf{font-size:13px}
+  .fam .fbar{flex:0 0 90px}
+  .fam .go-mod{margin-left:auto;background:var(--fc);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;white-space:nowrap}
+  .avenir-h{font-size:15px;font-weight:800;margin:22px 0 10px;color:var(--muted)}
+  .avenir{display:flex;flex-wrap:wrap;gap:8px}
+  .av{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:999px;background:var(--surface);font-weight:600;font-size:14px;box-shadow:inset 4px 0 0 var(--fc)}
+  .end-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+  .end-row .btn{min-height:48px;font-size:15px;padding:8px 10px}
+  .end-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin-top:6px}
+  .end-links .linkbtn{font-size:14px;margin:0}
+  @media (min-width:900px){ .fam.big{flex-direction:row!important;align-items:center} .app:has(.fams){max-width:860px} }`;
+  document.head.appendChild(st);
+})();
+
+function tidyEnd(){
+  const stack = $app.querySelector(".end .stack"); if (!stack || stack.dataset.tidy) return;
+  stack.dataset.tidy = "1";
+  const by = id => document.getElementById(id);
+  const share = [...stack.querySelectorAll("button")].find(b => /Partager/.test(b.textContent));
+  const primary = by("toCert") || by("nextLvl") || by("toDefiLb") || by("again");
+  if (!primary) return;
+  const secondary = [by("errs"), share].filter(b => b && b !== primary);
+  const links = ["nextLvl","again","toLb","toMap"].map(by).filter(b => b && b !== primary && !secondary.includes(b));
+  if (share) share.textContent = "Partager";
+  const er = by("errs"); if (er) er.textContent = er.textContent.replace("Revoir mes erreurs", "Mes erreurs");
+  primary.className = "btn btn-main";
+  const row = document.createElement("div"); row.className = "end-row";
+  secondary.forEach(b => { b.className = "btn btn-sec"; row.appendChild(b); });
+  const lk = document.createElement("div"); lk.className = "end-links";
+  links.forEach(b => { b.className = "linkbtn"; lk.appendChild(b); });
+  stack.innerHTML = "";
+  stack.append(primary);
+  if (row.children.length) stack.append(row);
+  if (lk.children.length) stack.append(lk);
+}
+const _endT = window.end;
+window.end = function(){ const r = _endT(); tidyEnd(); return r; };

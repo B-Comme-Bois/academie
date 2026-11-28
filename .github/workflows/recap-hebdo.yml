@@ -6,9 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       test_email:
-        description: "Envoyer seulement à cette adresse (laisser vide pour tout le monde)"
+        description: "Adresse de test : envoyer seulement à cette adresse"
         required: false
         default: ""
+      tout_le_monde:
+        description: "Envoyer à TOUS les joueurs (à cocher seulement sans adresse de test)"
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   recap:
@@ -24,4 +29,6 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           TEST_EMAIL: ${{ github.event.inputs.test_email }}
+          TOUT_LE_MONDE: ${{ github.event.inputs.tout_le_monde }}
+          EVENEMENT: ${{ github.event_name }}
         run: node scripts/recap-hebdo.mjs

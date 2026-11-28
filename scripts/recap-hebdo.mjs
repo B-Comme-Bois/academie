@@ -5,6 +5,11 @@ const TEST = (process.env.TEST_EMAIL || "").trim().toLowerCase();
 const SITE = "https://b-comme-bois.github.io/quiz/";
 const AGENCES = ["Bouney", "Beaumartin", "Batibois", "DockBois"];
 if (!SB || !KEY || !BREVO) { console.error("Secrets manquants : SUPABASE_SERVICE_KEY et/ou BREVO_API_KEY."); process.exit(1); }
+// Sécurité : un lancement manuel sans adresse de test n'envoie rien, sauf confirmation explicite « envoyer à tout le monde ».
+if (process.env.EVENEMENT === "workflow_dispatch" && !TEST && process.env.TOUT_LE_MONDE !== "true") {
+  console.log("Lancement manuel sans adresse de test ni confirmation « envoyer à tout le monde » : aucun e-mail envoyé.");
+  process.exit(0);
+}
 // Nouvelle clé secrète (sb_secret_…) : en-tête apikey seul ; ancienne clé service_role (JWT) : apikey + Authorization
 const H = KEY.startsWith("sb_") ? {apikey: KEY} : {apikey: KEY, Authorization: `Bearer ${KEY}`};
 const jour = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);

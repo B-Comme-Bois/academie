@@ -101,7 +101,7 @@ async function pushScore(force){
     total: Math.min(totalPts(), 999999),
     etoiles: Math.min(totalStars(), 18),
     certifie: certified(),
-    progression: {prog:S.prog, badges:S.badges, fam:S.fam, certDate:S.certDate},
+    progression: {prog:S.prog, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null},
     maj: new Date().toISOString()
   };
   const sig = JSON.stringify([row.prenom, row.nom, row.agence, row.progression]);

@@ -23,6 +23,7 @@
 let installEvt = null;
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isMobile = () => isIOS() || /android|mobile/i.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches;
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
@@ -30,7 +31,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 window.addEventListener("appinstalled", () => { installEvt = null; if (CUR === home) home(); });
 
 function installCard(){
-  if (isStandalone()) return "";
+  if (isStandalone() || !isMobile()) return "";
   try { if (localStorage.getItem("bcb-install-ferme") === "1") return ""; } catch(e) {}
   if (installEvt) return `<div class="install"><img src="quiz-site/img/icon-192.png" alt=""><div><b>Installe l’app sur ton téléphone</b><span>Une icône sur ton écran d’accueil, en plein écran.</span></div><button class="btn btn-jaune" id="doInstall">Installer</button></div>`;
   if (isIOS()) return `<div class="install"><img src="quiz-site/img/icon-192.png" alt=""><div><b>Ajoute le quiz à ton écran d’accueil</b><span>Dans Safari : touche Partager <span aria-hidden="true">⬆️</span>, puis « Sur l’écran d’accueil ».</span></div><button class="linkbtn" id="closeInstall" aria-label="Masquer">✕</button></div>`;

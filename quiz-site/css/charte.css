@@ -1,0 +1,44 @@
+/* ---------- Redesign R1 : fondations visuelles selon la charte B comme bois ---------- */
+:root{
+  --jaune:#FDD400; --jaune-d:#C9A800; --poussin:#FED99B;
+  --bg:#F7F0EA; --surface:#FFFFFF; --surface2:#EFE4DA; --muted:#5C534D; --line:#E6DCD3;
+  --manuscrite:"Caveat Brush","Dear Joe",cursive;
+}
+body{font-family:"Jost","URW Form","Futura PT",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body::after{background:var(--jaune)}
+
+/* Boutons : un seul principal, jaune mimosa avec texte noir */
+.btn-main,.btn-jaune{background:var(--jaune);color:#1D1D1B;box-shadow:0 4px 0 var(--jaune-d)}
+.btn-sec{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--surface2)}
+.btn:active{transform:translateY(3px)}
+
+/* Moments chaleureux : l’écriture manuscrite de la charte */
+.hand{font-family:var(--manuscrite);font-weight:400}
+.topbar h2.hand{font-size:30px;line-height:1}
+.end > h2:first-of-type{font-family:var(--manuscrite);font-weight:400 !important;font-size:44px !important;line-height:1}
+html .bj-txt .c,html .bj-txt .b{font-family:var(--manuscrite);font-weight:400}
+html .bj-txt .b{font-size:34px}
+
+/* Accueil : cartes façon maquette */
+html .action-jour{background:var(--poussin);color:#1D1D1B;box-shadow:0 5px 0 #E8C27A}
+html .action-jour .cta{background:var(--jaune);color:#1D1D1B;box-shadow:0 4px 0 var(--jaune-d)}
+html .action-jour.fini{background:#E3EFEF;box-shadow:0 5px 0 #B9D3D3}
+html .action-jour.fini .cta{background:var(--jaune);color:#1D1D1B}
+.defi{background:var(--surface) !important;color:var(--text) !important;box-shadow:inset 0 0 0 2px var(--line) !important}
+.defi p{color:var(--muted) !important}
+.defi .ico{background:var(--poussin) !important}
+.defi .go{background:var(--jaune) !important;color:#1D1D1B !important}
+.duo .defi{border:0}
+html .reperes button{background:var(--surface)}
+
+/* Sombre : on garde les fonds sombres, les accents restent ceux de la charte */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1D1D1B;--surface:#2A2622;--surface2:#352F2A;--muted:#C9BEB7;--line:#40382F}
+  :root:not([data-theme="light"]) body .action-jour{background:#3A2F1C;color:#F7F0EA;box-shadow:0 5px 0 #2A2216}
+}
+:root[data-theme="dark"]{--bg:#1D1D1B;--surface:#2A2622;--surface2:#352F2A;--muted:#C9BEB7;--line:#40382F}
+:root[data-theme="dark"] body .action-jour{background:#3A2F1C;color:#F7F0EA;box-shadow:0 5px 0 #2A2216}
+
+/* Texte noir sur les couleurs d’univers (charte) */
+html .fam .go-mod{color:#1D1D1B}
+html .jourcard .go{color:#1D1D1B}

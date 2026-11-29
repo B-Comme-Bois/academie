@@ -1,0 +1,25 @@
+name: Sauvegarde hebdomadaire
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"   # chaque dimanche vers 5 h (heure de Paris)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Copier les données et les envoyer par e-mail
+        env:
+          SUPABASE_URL: https://yudbpqktalngxjddgwlc.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SAUVEGARDE_EMAIL: robin@bouney.fr
+        run: node scripts/sauvegarde.mjs

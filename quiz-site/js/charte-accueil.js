@@ -15,7 +15,7 @@ const imgSure = (src, alt, cls) => `<img class="${cls}" src="${src}" alt="${alt}
   .ouv-hero .lg{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;box-sizing:border-box}
   .ouv-hero h1{margin:22px 0 0;font-size:36px;line-height:1.04;font-weight:800;max-width:200px;color:#1D1D1B;position:relative;z-index:1}
   .ouv-hero p{margin:12px 0 0;font-family:var(--manuscrite);font-size:27px;line-height:1.05;max-width:165px;color:#1D1D1B;position:relative;z-index:1}
-  .ouv-hero .bosco{position:absolute;right:-22px;bottom:-8px;width:190px;height:240px;object-fit:contain}
+  .ouv-hero .bosco{position:absolute;right:-22px;bottom:-8px;width:190px;height:auto;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 56%,7.5% 56%,7.5% 39.5%,0 39.5%)}
   .ouv-atouts{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px 18px 8px}
   .ouv-atout{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:18px;padding:12px 14px}
   .ouv-atout .ic{width:42px;height:42px;border-radius:13px;background:var(--jaune);display:grid;place-items:center;flex:none}
@@ -30,7 +30,7 @@ const imgSure = (src, alt, cls) => `<img class="${cls}" src="${src}" alt="${alt}
     .ouv{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:auto 1fr auto;column-gap:40px;margin:0;min-height:0;padding-top:8px}
     .ouv-hero{grid-row:1 / span 3;border-radius:28px;min-height:600px}
     .ouv-hero h1{font-size:50px;max-width:300px}.ouv-hero p{max-width:230px;font-size:34px}
-    .ouv-hero .bosco{width:290px;height:350px}
+    .ouv-hero .bosco{width:290px;height:auto}
     .ouv-atouts{align-self:end}.ouv-bas{align-self:start}
     .ouv-atouts,.ouv-bas{grid-column:2;padding-left:0;padding-right:0}
     .ouv-bas{position:static;box-shadow:none;background:none}

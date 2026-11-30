@@ -5,6 +5,8 @@
   .reperes{display:flex;flex-wrap:nowrap;gap:6px;margin:-4px 0 14px;overflow-x:auto;scrollbar-width:none}
   .reperes::-webkit-scrollbar{display:none}
   .reperes button{flex:none;display:inline-flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:6px 10px;font-weight:800;font-size:13px;color:var(--text);white-space:nowrap}
+  .reperes .rep-flamme{flex:none;display:inline-flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:6px 10px;font-weight:800;font-size:13px;color:var(--text);white-space:nowrap;cursor:default}
+  .reperes .rep-flamme small{font-weight:600;color:var(--muted);font-size:12px}
   .reperes button small{font-weight:600;color:var(--muted);font-size:12px}
   .action-jour{display:block;width:100%;text-align:left;border-radius:22px;padding:18px;margin:0 0 16px;background:#C77660;color:#fff;box-shadow:0 5px 0 #A65E4A}
   .action-jour .lbl{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85}
@@ -55,11 +57,11 @@ academie = function(){
   bar.insertAdjacentHTML("afterend", `<div class="reperes">
     <button id="repPts">⭐ ${fmt(totalPts())} <small>pts</small></button>
     <button id="repRang" style="${RANG.txt ? "" : "display:none"}">🏅 ${RANG.txt}</button>
-    ${n ? `<button id="repSerie">🔥 ${n} <small>j</small></button>` : ""}
+    ${n ? `<span id="repSerie" class="rep-flamme" title="Série de ${n} jour${n > 1 ? "s" : ""} d’affilée">🔥 ${n} <small>j</small></span>` : ""}
     <button id="repCert">🎓 ${certified() ? "Certifié" : `${nr}/5`}</button>
   </div>`);
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
-  on("repPts", () => profile()); on("repCert", () => profile()); on("repRang", () => leaderboard()); on("repSerie", lancerJour);
+  on("repPts", () => profile()); on("repCert", () => profile()); on("repRang", () => leaderboard());
   chargerRang();
   // 2. Action du jour, juste sous la barre d’onglets
   const a = actionDuJour(), nav = $app.querySelector(".nav3");

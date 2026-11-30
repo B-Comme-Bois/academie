@@ -58,7 +58,7 @@ Secrets nécessaires (Settings > Secrets and variables > Actions) : `SUPABASE_SE
 ## Services utilisés (offres gratuites)
 
 - **GitHub Pages** : hébergement du site en ligne.
-- **Cloudflare Pages** : aperçus des branches d’essai (projet `academie-bcb`).
+- **Cloudflare Pages** : aperçus des branches d’essai (projet `academie-bcb`, branché sur le dépôt `academie`). Si le dépôt est un jour renommé, il faut recréer ce projet : Cloudflare garde l’ancien nom en mémoire.
 - **Supabase** (région Europe) : comptes, scores, duels, salles. Connexion par code à 6 chiffres.
 - **Brevo** : envoi des e-mails (codes de connexion, récap du lundi, sauvegardes), expéditeur robin@bouney.fr.
 

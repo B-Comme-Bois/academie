@@ -28,7 +28,7 @@ const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1D1D1B;m
   <h2 style="margin:0 0 6px">🛠️ ${sig.length} erreur${sig.length > 1 ? "s" : ""} signalée${sig.length > 1 ? "s" : ""} à traiter</h2>
   <p style="margin:0 0 12px">${nouveaux ? `Dont <b>${nouveaux} nouvelle${nouveaux > 1 ? "s" : ""}</b> cette semaine.` : "Aucune nouvelle cette semaine : ce sont des signalements encore ouverts."}</p>
   <table style="width:100%;border-collapse:collapse">${lignes}</table>
-  <p style="margin:16px 0 8px"><a href="https://b-comme-bois.github.io/quiz/" style="background:#FDD400;color:#1D1D1B;padding:10px 18px;border-radius:12px;text-decoration:none;font-weight:bold">Ouvrir l’académie</a></p>
+  <p style="margin:16px 0 8px"><a href="https://b-comme-bois.github.io/academie/" style="background:#FDD400;color:#1D1D1B;padding:10px 18px;border-radius:12px;text-decoration:none;font-weight:bold">Ouvrir l’académie</a></p>
   <p style="margin:0;font-size:13px;color:#6B625C">Pour les marquer comme traités : roue cranée, Admin, onglet Signalements. Tant qu’un signalement n’est pas traité, il revient dans cet e-mail chaque vendredi.</p>
 </div>`;
 

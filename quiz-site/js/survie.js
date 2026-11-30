@@ -115,7 +115,8 @@ function survieQuestion(){
       <span class="sv-paliers" role="img" aria-label="Palier ${palier + 1} sur 4">${[0, 1, 2, 3].map(k => `<i class="${k < palier ? "ok" : k === palier ? "ici" : ""}"></i>`).join("")}</span>
       <span style="font-size:12px;color:#C9BEB7">Palier ${palier + 1} · ${duree} s par question · ${reste}</span></span></div>
     <div class="sv-chrono" id="svChrono"><span class="barre"><span id="svBarre" style="width:100%"></span></span><b id="svSec">${duree} s</b></div>
-    <span class="small" style="font-weight:700;margin:0">${esc(FAM[SV.q.f] || "Question")} · question ${n + 1}</span>
+    <span class="small" style="font-weight:700;margin:0">Question ${n + 1}</span>
+    ${SV.q.img && IMG[SV.q.img] ? `<div class="qimg"><img src="${IMG[SV.q.img]}" alt=""></div>` : ""}
     <h2 class="prompt" style="margin:0">${esc(SV.q.q)}</h2>
     <div class="answers">${SV.opts.map((o, i) => `<button class="ans" data-i="${i}"><span class="k forme f${i % 3}" aria-hidden="true">${typeof FORMES !== "undefined" ? FORMES[i % 3] : ""}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
   </section>`;

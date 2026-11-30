@@ -7,6 +7,7 @@
   try {
     if (vt) VT_DANS = true;
     if (document.getElementById("actionJour")) academie();
-    else if (a.querySelector(".acct, .ouv")) window.home();
+    else if (a.querySelector(":scope > .ouv")) { if (ME || typeof accueil !== "function") window.home(); else accueil(); }
+    else if (a.querySelector(".acct")) window.home();
   } catch(e) {} finally { if (vt) VT_DANS = false; }
 })();

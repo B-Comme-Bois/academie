@@ -16,8 +16,6 @@
   #fb .fb-titre{font-family:var(--manuscrite);font-weight:400;font-size:30px;line-height:1;flex:1;color:var(--text)}
   #fb .feedback.bad .fb-titre{color:#B3121F}
   #fb .fb-pts{font-family:Jost,sans-serif;font-size:16px;font-weight:800;color:#2F6B6B;background:#E3EFEF;border-radius:999px;padding:5px 11px}
-  #fb .fb-barres{display:flex;flex-direction:column;gap:3px}
-  #fb .fb-barres i{display:block;height:7px;border-radius:0 4px 4px 0}
   #fb .feedback p{font-size:15px;line-height:1.4}
   #fb #next{width:100%;margin-top:8px}
   @keyframes fbMonte{from{transform:translateY(100%)}to{transform:none}}
@@ -50,25 +48,16 @@ const _aCQ = window.answer;
 window.answer = function(k){
   _aCQ(k);
   const fb = $app.querySelector("#fb .feedback"); if (!fb) return;
-  // Titre : « comme Bien joué ! » avec les barres du B, ou « Raté » en rouge
+  // Titre manuscrit : « Bien joué ! » (la planche « B comme Bien joué » s’affiche en haut) ou « Raté » en rouge
   const h = fb.querySelector("h3");
   if (h && !h.querySelector(".fb-titre")) {
     const pts = h.querySelector("span, b, strong"), txtPts = pts ? pts.textContent.trim() : "";
-    let titre = h.textContent.replace(txtPts, "").trim();
-    const bien = fb.classList.contains("good");
-    if (bien && /^Bien joué/.test(titre)) titre = "comme " + titre;
-    h.innerHTML = `${bien ? `<span class="fb-barres" aria-hidden="true"><i style="width:22px;background:#F9C301"></i><i style="width:26px;background:#F49910"></i><i style="width:30px;background:#E01F2B"></i></span>` : ""}<span class="fb-titre">${esc(titre)}</span>${txtPts ? `<span class="fb-pts">${esc(txtPts)}</span>` : ""}`;
+    const titre = h.textContent.replace(txtPts, "").trim();
+    h.innerHTML = `<span class="fb-titre">${esc(titre)}</span>${txtPts ? `<span class="fb-pts">${esc(txtPts)}</span>` : ""}`;
   }
   // Le panneau couvre le bas : on garde les réponses visibles au-dessus
   requestAnimationFrame(() => {
     $app.style.paddingBottom = (fb.offsetHeight + 24) + "px";
     window.scrollTo({top: document.documentElement.scrollHeight, behavior: "smooth"});
   });
-};
-
-/* La planche « comme Bien joué » ferait doublon avec le panneau : on la garde pour les grands moments */
-const _bjCQ = bienJoue;
-bienJoue = function(gain, mot, sous){
-  if ((!mot || mot === "Bien joué") && document.querySelector("#fb .feedback")) { try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} return; }
-  return _bjCQ(gain, mot, sous);
 };

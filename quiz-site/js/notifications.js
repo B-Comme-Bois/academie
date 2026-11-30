@@ -87,7 +87,7 @@ academie = function(){
     <span class="actions"><button class="btn btn-main" id="notifOui">Activer</button><button class="plus-tard" id="notifNon">Plus tard</button></span></div>`);
   document.getElementById("notifOui").onclick = async () => {
     const r = await activerNotifications(); const c = document.getElementById("carteNotif");
-    if (c) c.outerHTML = `<div class="carte-notif" id="carteNotif"><span class="ic" aria-hidden="true">${r.ok ? "✅" : "ℹ️"}</span><span><b>${r.ok ? "Rappels activés" : "Pas encore activé"}</b><span>${r.ok ? "Tu peux les régler dans la roue cranée." : esc(r.msg)}</span></span></div>`;
+    if (c) c.outerHTML = `<div class="carte-notif" id="carteNotif"><span class="ic" aria-hidden="true">${r.ok ? "✅" : "ℹ️"}</span><span><b>${r.ok ? "Rappels activés" : "Pas encore activé"}</b><span>${r.ok ? "Tu peux les régler dans la roue crantée." : esc(r.msg)}</span></span></div>`;
   };
   document.getElementById("notifNon").onclick = () => { S.reg = S.reg || {}; S.reg.notifPlusTard = true; save(); const c = document.getElementById("carteNotif"); if (c) c.remove(); };
 };

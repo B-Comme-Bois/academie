@@ -1,10 +1,12 @@
 /* Académie B comme bois : fonctionnement hors ligne complet.
    - À l’installation, tout le site est mis en mémoire : la page, ses styles, tous ses modules et toutes les images
      qu’ils citent (la liste se construit seule à partir de index.html, rien à tenir à jour à la main).
-   - Fichiers du site : réseau d’abord (pour avoir les mises à jour), copie en mémoire si le réseau manque ou traîne.
+   - Fichiers du site : copie en mémoire d’abord (affichage immédiat). À chaque lancement, tous les fichiers sont
+     vérifiés en parallèle auprès du réseau, 1,5 seconde au plus, pour afficher tout de suite la dernière version.
+     Si la vérification dépasse ce délai, elle se termine en arrière-plan et la page est prévenue.
    - Bibliothèque Supabase et polices : copie en mémoire d’abord (elles ne changent pas).
    - La base de données (Supabase) n’est jamais mise en cache : les envois hors ligne sont gérés par horsligne.js. */
-const CACHE = "academie-bcb-v4";
+const CACHE = "academie-bcb-v5";
 const EXTERNES = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 async function listeDuSite(){
@@ -40,20 +42,56 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
 
-/* Réseau d’abord, mais pas plus de 4 secondes : au-delà, la copie en mémoire prend le relais */
-function reseauDAbord(req){
-  return new Promise(resolve => {
-    let fini = false;
-    const secours = () => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match(new URL("./index.html", self.location).href));
-    const minuteur = setTimeout(() => { secours().then(r => { if (r && !fini) { fini = true; resolve(r); } }); }, 4000);
-    fetch(req).then(res => {
-      if (res.ok) { const copie = res.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
-      if (!fini) { fini = true; clearTimeout(minuteur); resolve(res); }
-    }).catch(() => { clearTimeout(minuteur); secours().then(r => { if (!fini) { fini = true; resolve(r || Response.error()); } }); });
-  });
+/* Vérifie auprès du réseau tous les fichiers du site gardés en mémoire, en parallèle. Renvoie le nombre de fichiers mis à jour. */
+let verifEnCours = null, derniereVerif = 0;
+const signature = r => r ? (r.headers.get("etag") || r.headers.get("last-modified") || "") : "";
+function rafraichirTout(){
+  if (verifEnCours) return verifEnCours;
+  if (Date.now() - derniereVerif < 20000) return Promise.resolve(0);
+  verifEnCours = (async () => {
+    let changes = 0;
+    try {
+      const c = await caches.open(CACHE);
+      const cles = (await c.keys()).filter(r => new URL(r.url).origin === self.location.origin);
+      await Promise.all(cles.map(async r => {
+        try {
+          const ancien = await c.match(r);
+          const neuf = await fetch(r.url, {cache: "no-cache"});
+          if (!neuf.ok) return;
+          const a = signature(ancien), n = signature(neuf);
+          if (!a || !n || a !== n) { await c.put(r, neuf.clone()); if (ancien) changes++; }
+        } catch(e) {}
+      }));
+      derniereVerif = Date.now();
+    } catch(e) {}
+    return changes;
+  })();
+  verifEnCours.finally(() => { verifEnCours = null; });
+  return verifEnCours;
 }
-function memoireDAbord(req){
-  return caches.match(req).then(r => r || fetch(req).then(res => {
+async function prevenirLesPages(){
+  const fen = await self.clients.matchAll({type: "window"});
+  fen.forEach(f => f.postMessage({type: "maj-site"}));
+}
+
+/* La page elle-même : réseau d’abord (2,5 s au plus), en laissant à la vérification des fichiers 1,5 s pour finir */
+async function servirLaPage(req){
+  const debut = Date.now();
+  const verif = rafraichirTout();
+  let res = null;
+  try {
+    res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error("lent")), 2500))]);
+    if (res && res.ok) { const copie = res.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
+  } catch(e) { res = null; }
+  if (!res || !res.ok) res = (await caches.match(req, {ignoreSearch: true})) || (await caches.match(new URL("./index.html", self.location).href)) || res;
+  let finie = false;
+  await Promise.race([verif.then(() => { finie = true; }), new Promise(r => setTimeout(r, Math.max(0, 1500 - (Date.now() - debut))))]);
+  if (!finie) verif.then(n => { if (n) prevenirLesPages(); });
+  return res || Response.error();
+}
+/* Les autres fichiers du site : la copie en mémoire d’abord, le réseau seulement s’il n’y en a pas */
+function memoireDAbord(req, souple){
+  return caches.match(req, souple ? {ignoreSearch: true} : undefined).then(r => r || fetch(req).then(res => {
     if (res.ok) { const copie = res.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
     return res;
   }));
@@ -63,8 +101,11 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === self.location.origin) e.respondWith(reseauDAbord(req));
-  else if (EXTERNES.test(req.url)) e.respondWith(memoireDAbord(req));
+  if (url.origin === self.location.origin) {
+    if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) e.respondWith(servirLaPage(req));
+    else e.respondWith(memoireDAbord(req, true));
+  }
+  else if (EXTERNES.test(req.url)) e.respondWith(memoireDAbord(req, false));
 });
 
 /* Notifications push : affichage, et ouverture de l’académie quand on touche la notification */

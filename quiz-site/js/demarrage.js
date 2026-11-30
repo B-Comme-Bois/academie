@@ -10,4 +10,21 @@
     else if (a.querySelector(":scope > .ouv")) { if (ME || typeof accueil !== "function") window.home(); else accueil(); }
     else if (a.querySelector(".acct")) window.home();
   } catch(e) {} finally { if (vt) VT_DANS = false; }
+  // L’app est complète : on lève l’écran d’attente posé par index.html
+  document.documentElement.classList.remove("charge");
 })();
+
+/* Si une mise à jour du site finit d’arriver après l’affichage, on recharge une seule fois, et seulement
+   quand cela ne dérange pas (accueil ou ouverture, pas en pleine partie). Sinon elle sera là au prochain lancement. */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", e => {
+    if (!e.data || e.data.type !== "maj-site") return;
+    let dernier = 0; try { dernier = +sessionStorage.getItem("bcb-maj") || 0; } catch(err) {}
+    const a = document.getElementById("app");
+    const tranquille = a && (document.getElementById("actionJour") || a.querySelector(":scope > .ouv")) && !document.getElementById("sheet");
+    if (tranquille && Date.now() - dernier > 5 * 60 * 1000) {
+      try { sessionStorage.setItem("bcb-maj", String(Date.now())); } catch(err) {}
+      location.reload();
+    }
+  });
+}

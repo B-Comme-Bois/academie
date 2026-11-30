@@ -20,9 +20,11 @@
 <link rel="stylesheet" href="quiz-site/css/style.css">
 <link rel="stylesheet" href="quiz-site/css/ordinateur.css">
 <link rel="stylesheet" href="quiz-site/css/charte.css">
+<style>html.charge #app{visibility:hidden}html.charge body::before{content:"";position:fixed;inset:0;z-index:5;background:#F7F0EA url(quiz-site/img/logo.png) center / 96px no-repeat}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 </head>
 <body>
+<script>document.documentElement.classList.add("charge");setTimeout(function(){document.documentElement.classList.remove("charge")},6000);</script>
 <canvas id="confetti"></canvas>
 <main class="app" id="app" aria-live="polite"></main>
 <noscript><p style="padding:20px;font-family:sans-serif">Ouvre l’académie dans Safari ou Chrome pour jouer.</p></noscript>

@@ -58,13 +58,23 @@ const ECRAN_LARGE = window.matchMedia("(min-width: 1100px)");
     .ecran-fin .end .stat,.ecran-fin .end .big-stars{justify-content:flex-start}
     .ecran-fin .end .stack{align-items:flex-start}
 
-    /* Ouverture : le grand bandeau à gauche, les atouts et les boutons à droite */
-    .ecran-ouverture .ouv{display:grid;grid-template-columns:1.1fr 1fr;column-gap:56px;align-items:center;min-height:calc(100vh - 80px)}
-    .ecran-ouverture .ouv-hero{grid-row:1 / span 2;min-height:620px;height:100%}
-    .ecran-ouverture .ouv-atouts,.ecran-ouverture .ouv-bas{grid-column:2}
-    .ecran-ouverture .ouv-atouts{align-self:end}
-    .ecran-ouverture .ouv-bas{align-self:start}
-  }`;
+    /* Ouverture : le grand bandeau à gauche, les atouts et les boutons à droite (maquette « Ordinateur · Ouverture ») */
+    html body .ecran-ouverture .ouv{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:56px;row-gap:14px;margin:0;padding:0;min-height:calc(100vh - 80px)}
+    html body .ecran-ouverture .ouv-hero{grid-column:1;grid-row:1 / -1;align-self:center;height:min(720px, calc(100vh - 120px));min-height:560px;padding:40px;border-radius:32px;box-sizing:border-box}
+    html body .ecran-ouverture .ouv-hero .lg{width:80px;height:80px}
+    html body .ecran-ouverture .ouv-hero h1{font-size:58px;line-height:1;max-width:340px;margin:28px 0 0}
+    html body .ecran-ouverture .ouv-hero p{font-size:38px;line-height:1.05;max-width:290px;margin:16px 0 0}
+    html body .ecran-ouverture .ouv-hero .bosco{width:min(300px, 52%);right:-20px;bottom:-10px}
+    html body .ecran-ouverture .ouv-titre-bureau{display:block;grid-column:2;grid-row:2;margin:0 0 4px;font-size:26px;line-height:1.2;font-weight:800}
+    html body .ecran-ouverture .ouv-atouts{grid-column:2;grid-row:3;margin:0}
+    html body .ecran-ouverture .ouv-bas{grid-column:2;grid-row:4;margin:0}
+    html body .ecran-ouverture .ouv-logos{flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:22px;padding-top:10px}
+    html body .ecran-ouverture .ouv-logos div{gap:22px}
+    html body .ecran-ouverture .ouv-logos .bouney{height:26px}
+    html body .ecran-ouverture .ouv-logos .beaumartin,html body .ecran-ouverture .ouv-logos .batibois{height:21px}
+    html body .ecran-ouverture .ouv-logos .dockbois{height:34px;margin-top:-2px}
+  }
+  .ouv-titre-bureau{display:none}`;
   document.head.appendChild(st);
 })();
 
@@ -75,8 +85,19 @@ function marquerEcran(){
   a.classList.toggle("ecran-fin", !!a.querySelector(":scope > .end .fin-bosco"));
   a.classList.toggle("ecran-ouverture", !!a.querySelector(":scope > .ouv"));
   if (!a.querySelector(".bureau-grille")) a.classList.remove("ecran-accueil");
+  const ouv = a.querySelector(":scope > .ouv");
+  if (ouv) {
+    // Le titre de la colonne de droite (affiché seulement sur grand écran)
+    const atouts = ouv.querySelector(".ouv-atouts");
+    if (atouts && !ouv.querySelector(".ouv-titre-bureau")) atouts.insertAdjacentHTML("beforebegin", `<h2 class="ouv-titre-bureau">Deviens l’expert que tes clients viennent chercher</h2>`);
+    // Espace insécable avant le point d’exclamation (le « ! » ne part plus seul à la ligne)
+    const p = ouv.querySelector(".ouv-hero p");
+    if (p && / !/.test(p.textContent)) p.textContent = p.textContent.replace(/ !/g, "\u00a0!");
+  }
 }
 new MutationObserver(marquerEcran).observe(document.getElementById("app"), {childList: true});
+marquerEcran();
+window.addEventListener("load", marquerEcran);
 
 /* Accueil sur 3 colonnes */
 async function remplirClassementAgence(carte){

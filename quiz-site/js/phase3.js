@@ -142,7 +142,7 @@ async function endDefi(){
 /* ---------- Partage de score ---------- */
 function addShare(text){
   const stack = $app.querySelector(".end .stack"); if (!stack) return;
-  const url = "https://b-comme-bois.github.io/quiz/";
+  const url = "https://b-comme-bois.github.io/academie/";
   const b = document.createElement("button");
   b.className = "btn btn-jaune"; b.textContent = "Partager mon score";
   b.onclick = async () => {

@@ -2,7 +2,7 @@
 
 L’application de formation produits du groupe (Bouney, Beaumartin, Batibois, DockBois) : quiz par famille de produits, fiches, questions du jour, défi de la semaine, duels en direct, quiz en salle et récap hebdomadaire par e-mail.
 
-**Adresse :** https://b-comme-bois.github.io/quiz/
+**Adresse :** https://b-comme-bois.github.io/academie/ (l’ancienne adresse /quiz/ redirige ici grâce au dépôt `B-Comme-Bois/quiz`, à ne pas supprimer)
 
 ## Comment mettre à jour l’académie
 

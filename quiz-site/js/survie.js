@@ -205,13 +205,33 @@ async function survieFin(q, maReponse){
   } catch(e) {}
 }
 
-/* L’entrée dans l’académie : une carte sous le défi de la semaine */
+/* L’entrée dans l’académie : le bandeau noir sous l’action du jour (maquette « Carte de l’accueil », proposition B) */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `
+  .sv-bandeau{position:relative;display:block;width:100%;box-sizing:border-box;text-align:left;border:0;cursor:pointer;background:#1D1D1B;color:#F7F0EA;border-radius:24px;padding:18px;min-height:150px;overflow:hidden;margin:14px 0 4px;font-family:inherit}
+  .sv-bandeau .neuf{display:inline-block;background:#DE1729;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:1px}
+  .sv-bandeau .t{display:block;margin:8px 0 0;font-family:var(--manuscrite);font-size:34px;line-height:.95;color:#FDD400;max-width:210px;position:relative;z-index:1}
+  .sv-bandeau .s{display:block;margin:6px 0 12px;font-size:14px;max-width:200px;position:relative;z-index:1}
+  .sv-bandeau .cta{display:inline-flex;align-items:center;background:#FDD400;color:#1D1D1B;border-radius:12px;padding:9px 16px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #C9A800;position:relative;z-index:1}
+  .sv-bandeau img{position:absolute;right:-14px;bottom:-8px;width:135px;height:auto;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 56%,7.5% 56%,7.5% 39.5%,0 39.5%)}
+  .sv-bandeau:hover .cta{filter:brightness(1.05)}
+  @media (min-width:1100px){.sv-bandeau{min-height:170px;padding:22px 24px}.sv-bandeau .t{font-size:40px;max-width:none}.sv-bandeau .s{max-width:none}.sv-bandeau img{width:150px;right:24px}}`;
+  document.head.appendChild(st);
+})();
 const _acadSv = academie;
 academie = function(){
   svArret();
   _acadSv();
-  const defi = document.getElementById("defiGo");
-  if (!defi || document.getElementById("survieGo")) return;
-  defi.insertAdjacentHTML("afterend", `<button class="ac-row" id="survieGo"><span class="pic" aria-hidden="true">🔥</span><span class="tx"><b>Mode Survie</b><p><small>Jusqu’où iras-tu ? Une erreur et c’est fini</small><span class="defi-info">${svRecord() ? `Ton record : ${svRecord()} questions` : "Nouveau : lance ta première série"}</span></p></span></button>`);
+  const action = document.getElementById("actionJour");
+  if (!action || document.getElementById("survieGo")) return;
+  const rec = svRecord();
+  action.insertAdjacentHTML("afterend", `<button class="sv-bandeau" id="survieGo" type="button" aria-label="Mode Survie : relever le défi">
+    ${rec ? `<span class="neuf" style="background:#F49910;color:#1D1D1B">TON RECORD : ${rec}</span>` : `<span class="neuf">NOUVEAU</span>`}
+    <span class="t">Mode Survie</span>
+    <span class="s">Jusqu’où iras-tu ? Une erreur et c’est fini.</span>
+    <span class="cta">Relever le défi →</span>
+    ${imgSure(IMG.boscoMega, "", "")}
+  </button>`);
   document.getElementById("survieGo").onclick = survieEntree;
 };

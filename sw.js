@@ -4,7 +4,7 @@
    - Fichiers du site : réseau d’abord (pour avoir les mises à jour), copie en mémoire si le réseau manque ou traîne.
    - Bibliothèque Supabase et polices : copie en mémoire d’abord (elles ne changent pas).
    - La base de données (Supabase) n’est jamais mise en cache : les envois hors ligne sont gérés par horsligne.js. */
-const CACHE = "academie-bcb-v3";
+const CACHE = "academie-bcb-v4";
 const EXTERNES = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 async function listeDuSite(){
@@ -65,4 +65,25 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) e.respondWith(reseauDAbord(req));
   else if (EXTERNES.test(req.url)) e.respondWith(memoireDAbord(req));
+});
+
+/* Notifications push : affichage, et ouverture de l’académie quand on touche la notification */
+self.addEventListener("push", e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch(err) { m = {titre: "L’académie B comme bois", corps: e.data ? e.data.text() : ""}; }
+  e.waitUntil(self.registration.showNotification(m.titre || "L’académie B comme bois", {
+    body: m.corps || "", tag: m.tag || "academie", renotify: true,
+    icon: new URL("./quiz-site/img/icon-192.png", self.location).href,
+    badge: new URL("./quiz-site/img/icon-192.png", self.location).href,
+    data: {url: new URL(m.url || "./", self.location).href}
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const base = new URL("./", self.location).href;
+  const cible = (e.notification.data && e.notification.data.url) || base;
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(fen => {
+    for (const f of fen) if (f.url.startsWith(base) && "focus" in f) return f.focus();
+    return self.clients.openWindow(cible);
+  }));
 });

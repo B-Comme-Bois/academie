@@ -2,7 +2,7 @@
 // Lancé automatiquement chaque lundi par GitHub Actions (.github/workflows/recap-hebdo.yml).
 const SB = process.env.SUPABASE_URL, KEY = process.env.SUPABASE_SERVICE_KEY, BREVO = process.env.BREVO_API_KEY;
 const TEST = (process.env.TEST_EMAIL || "").trim().toLowerCase();
-const SITE = "https://b-comme-bois.github.io/quiz/";
+const SITE = "https://b-comme-bois.github.io/academie/";
 const AGENCES = ["Bouney", "Beaumartin", "Batibois", "DockBois"];
 if (!SB || !KEY || !BREVO) { console.error("Secrets manquants : SUPABASE_SERVICE_KEY et/ou BREVO_API_KEY."); process.exit(1); }
 // Sécurité : un lancement manuel sans adresse de test n'envoie rien, sauf confirmation explicite « envoyer à tout le monde ».

@@ -1,27 +1,68 @@
-/* Académie B comme bois : fonctionnement hors ligne simple (réseau d'abord, copie locale en secours) */
-const CACHE = "quiz-bcb-v2";
-const CORE = ["./", "./index.html", "./manifest.webmanifest",
-  "./quiz-site/css/style.css", "./quiz-site/css/ordinateur.css",
-  "./quiz-site/js/data.js", "./quiz-site/js/app.js", "./quiz-site/js/admin.js", "./quiz-site/js/phase3.js",
-  "./quiz-site/js/academie.js", "./quiz-site/js/duel.js", "./quiz-site/js/salle.js", "./quiz-site/js/anim.js",
-  "./quiz-site/js/progres.js", "./quiz-site/js/reglages.js", "./quiz-site/js/layout.js",
-  "./quiz-site/img/logo.png", "./quiz-site/img/hero.jpg", "./quiz-site/img/icon-192.png"];
+/* Académie B comme bois : fonctionnement hors ligne complet.
+   - À l’installation, tout le site est mis en mémoire : la page, ses styles, tous ses modules et toutes les images
+     qu’ils citent (la liste se construit seule à partir de index.html, rien à tenir à jour à la main).
+   - Fichiers du site : réseau d’abord (pour avoir les mises à jour), copie en mémoire si le réseau manque ou traîne.
+   - Bibliothèque Supabase et polices : copie en mémoire d’abord (elles ne changent pas).
+   - La base de données (Supabase) n’est jamais mise en cache : les envois hors ligne sont gérés par horsligne.js. */
+const CACHE = "academie-bcb-v3";
+const EXTERNES = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+
+async function listeDuSite(){
+  const base = new URL("./", self.location).href;
+  const page = await (await fetch("./index.html", {cache: "no-store"})).text();
+  const locaux = new Set(["./", "./index.html", "./manifest.webmanifest"]);
+  const externes = new Set();
+  for (const [, u] of page.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if (/^https?:/.test(u)) { if (EXTERNES.test(u)) externes.add(u); }
+    else if (!u.startsWith("#") && !u.startsWith("data:")) locaux.add("./" + u.replace(/^\.\//, ""));
+  }
+  // Les images citées dans la page et dans les modules (photos produits, Bosco, logos des négoces…)
+  const modules = [...locaux].filter(u => u.endsWith(".js"));
+  const textes = [page];
+  await Promise.all(modules.map(async m => { try { textes.push(await (await fetch(m, {cache: "no-store"})).text()); } catch(e) {} }));
+  for (const t of textes) for (const [u] of t.matchAll(/quiz-site\/img\/[\w.-]+\.(?:png|jpe?g|webp|svg)/g)) locaux.add("./" + u);
+  return {locaux: [...locaux].map(u => new URL(u, base).href), externes: [...externes]};
+}
+
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      const {locaux, externes} = await listeDuSite();
+      await Promise.all(locaux.map(u => c.add(new Request(u, {cache: "reload"})).catch(() => {})));
+      await Promise.all(externes.map(u => c.add(new Request(u, {mode: "cors"})).catch(() => {})));
+    } catch(e) {}
+  })());
 });
+
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
+
+/* Réseau d’abord, mais pas plus de 4 secondes : au-delà, la copie en mémoire prend le relais */
+function reseauDAbord(req){
+  return new Promise(resolve => {
+    let fini = false;
+    const secours = () => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match(new URL("./index.html", self.location).href));
+    const minuteur = setTimeout(() => { secours().then(r => { if (r && !fini) { fini = true; resolve(r); } }); }, 4000);
+    fetch(req).then(res => {
+      if (res.ok) { const copie = res.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
+      if (!fini) { fini = true; clearTimeout(minuteur); resolve(res); }
+    }).catch(() => { clearTimeout(minuteur); secours().then(r => { if (!fini) { fini = true; resolve(r || Response.error()); } }); });
+  });
+}
+function memoireDAbord(req){
+  return caches.match(req).then(r => r || fetch(req).then(res => {
+    if (res.ok) { const copie = res.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
+    return res;
+  }));
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
-  );
+  if (url.origin === self.location.origin) e.respondWith(reseauDAbord(req));
+  else if (EXTERNES.test(req.url)) e.respondWith(memoireDAbord(req));
 });

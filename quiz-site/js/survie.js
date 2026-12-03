@@ -210,7 +210,7 @@ async function survieFin(q, maReponse){
 (function(){
   const st = document.createElement("style");
   st.textContent = `
-  .sv-bandeau{position:relative;display:block;width:100%;box-sizing:border-box;text-align:left;border:0;cursor:pointer;background:#1D1D1B;color:#F7F0EA;border-radius:24px;padding:18px;min-height:150px;overflow:hidden;margin:14px 0 4px;font-family:inherit}
+  .sv-bandeau{position:relative;display:block;width:100%;box-sizing:border-box;text-align:left;border:0;cursor:pointer;background:#1D1D1B;color:#F7F0EA;border-radius:24px;padding:18px;min-height:150px;overflow:hidden;margin:14px 0 16px;font-family:inherit}
   .sv-bandeau .neuf{display:inline-block;background:#DE1729;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:1px}
   .sv-bandeau .t{display:block;margin:8px 0 0;font-family:var(--manuscrite);font-size:34px;line-height:.95;color:#FDD400;max-width:210px;position:relative;z-index:1}
   .sv-bandeau .s{display:block;margin:6px 0 12px;font-size:14px;max-width:200px;position:relative;z-index:1}

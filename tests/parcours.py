@@ -109,7 +109,7 @@ with sync_playwright() as p:
     ev("academie()"); w(700)
     ok("maison : entrée sur l'accueil avec le solde", ev("!!document.getElementById('maisonGo') && document.querySelector('#maisonGo .m-solde').textContent.trim()")=="300", ev("document.getElementById('maisonGo')?.textContent"))
     pg.click('#maisonGo'); w(400); ok("maison : 6 emplacements et le dessin", ev("document.querySelectorAll('.mz button[data-emp]').length")==6 and ev("document.querySelectorAll('.m-vue .m-marq').length")==6)
-    pg.click('.mz button[data-emp="plan"]'); w(300); ok("maison : 7 produits pour le plan de travail", ev("document.querySelectorAll('.mz .m-vig').length")==7, ev("document.querySelectorAll('.mz .m-vig').length"))
+    pg.click('.mz button[data-emp="plan"]'); w(300); ok("maison : 8 produits pour le plan de travail", ev("document.querySelectorAll('.mz .m-vig').length")==8, ev("document.querySelectorAll('.mz .m-vig').length"))
     ok("maison : un produit de coffre n'est pas en vente", ev("!document.querySelector('[data-acheter=\"solid\"]')"))
     pg.click('[data-acheter="ptagglo"]'); w(150); pg.click('[data-acheter="ptagglo"]'); w(500)
     ok("maison : achat confirmé en deux temps, puis pose", ev("MAISON.etat.poses.plan")=="ptagglo" and ev("MAISON.etat.solde")==265, ev("JSON.stringify(MAISON.etat.poses)+MAISON.etat.solde"))

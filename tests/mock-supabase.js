@@ -21,9 +21,9 @@ const RPC={est_admin:true,est_animateur:true,salle_now:new Date().toISOString(),
 /* Ma maison : un faux serveur minimal, avec un état qui évolue comme la vraie base */
 const MZ={acces:true,solde:300,nouveau:43,semaine:'2026-S49',module:true,produits:[],poses:{},coffres:[{id:1,essence:'noyer'}],jours:3,defi:true,chantier:false,catalogue:[
  {produit:'mel',nom:'Mélaminé',gamme:'entree',prix:30,base:true,emplacements:['meubles','table']},{produit:'strat',nom:'Stratifié décor',gamme:'milieu',prix:45,base:true,emplacements:['plan','credence']},
- {produit:'ptagglo',nom:'Plan de travail aggloméré',gamme:'entree',prix:35,base:true,emplacements:['plan']},{produit:'compact',nom:'Compact stratifié',gamme:'milieu',prix:55,base:true,emplacements:['terrasse']},
+ {produit:'ptagglo',nom:'Plan de travail aggloméré',gamme:'entree',prix:35,base:true,emplacements:['plan']},{produit:'compact',nom:'Compact stratifié',gamme:'milieu',prix:55,base:true,emplacements:['plan','terrasse']},
  {produit:'composite',nom:'Composites alu / PVC',gamme:'milieu',prix:45,base:true,emplacements:['plaque']},{produit:'about',nom:'Lamellé-collé abouté',gamme:'entree',prix:40,base:true,emplacements:['plan']},
- {produit:'troisplis',nom:'Massif 3 plis',gamme:'milieu',prix:50,base:true,emplacements:['credence','table']},{produit:'hdf',nom:'Compact fibre HD',gamme:'milieu',prix:0,base:false,emplacements:['plan']},
+ {produit:'troisplis',nom:'Massif 3 plis',gamme:'milieu',prix:50,base:true,emplacements:['table']},{produit:'hdf',nom:'Compact fibre HD',gamme:'milieu',prix:0,base:false,emplacements:['plan']},
  {produit:'solid',nom:'Résine / solid surface',gamme:'haut',prix:0,base:false,emplacements:['plan','credence']},{produit:'essf',nom:'Panneau essences fines',gamme:'haut',prix:0,base:false,emplacements:['meubles','table']},
  {produit:'placage',nom:'Placage essences fines',gamme:'haut',prix:0,base:false,emplacements:['plan','meubles']},{produit:'nonabout',nom:'Lamellé-collé non abouté',gamme:'haut',prix:0,base:false,emplacements:['plan','meubles','table']}]};
 function maisonFaux(n,a){const copie=()=>JSON.parse(JSON.stringify(MZ));

@@ -63,7 +63,7 @@ function sgDemande(texte, liste){
     `Dépôt : B-Comme-Bois/academie · fichier quiz-site/js/data.js${t ? ` (question n° ${t.n} sur ${Q.length})` : ""}`,
     "Suis METHODE-CONTENUS.md (rien n’est inventé) et la procédure du README (branche d’essai, proposition, tests).", ""];
   if (t) {
-    L.push(`Famille : ${FAM[t.q.f] || t.q.f} · niveau ${t.q.l}`, `Question : « ${t.q.q} »`,
+    L.push(`Famille : ${nomFam(t.q.f)} · niveau ${t.q.l}`, `Question : « ${t.q.q} »`,
       "Réponses : " + t.q.a.map((a, i) => `${i + 1}. ${a}${i === 0 ? " (bonne réponse)" : ""}`).join(" · "),
       `Explication : ${t.q.x || "aucune"}`);
   } else L.push(`Question : « ${texte} » (elle n’existe plus telle quelle dans l’app)`);
@@ -86,7 +86,7 @@ admSignalements = function(){
     return `<div class="sg-carte${fait ? " fait" : ""}">
       <p class="sg-q">« ${esc(g.q)} »</p>
       <div class="sg-puces">
-        ${t ? `<span class="sg-puce">${esc(FAM[t.q.f] || t.q.f)}</span><span class="sg-puce gris">Niveau ${t.q.l}</span><span class="sg-puce gris">Question n° ${t.n} · data.js</span>` : `<span class="sg-puce rouge">N’existe plus telle quelle dans l’app</span>`}
+        ${t ? `<span class="sg-puce">${esc(nomFam(t.q.f))}</span><span class="sg-puce gris">Niveau ${t.q.l}</span><span class="sg-puce gris">Question n° ${t.n} · data.js</span>` : `<span class="sg-puce rouge">N’existe plus telle quelle dans l’app</span>`}
         ${taux !== null ? `<span class="sg-puce ${taux < 50 ? "rouge" : "gris"}">${taux} % de réussite sur ${s.total}</span>` : ""}
         ${g.l.length > 1 ? `<span class="sg-puce rouge">${g.l.length} signalements</span>` : ""}
         ${fait ? `<span class="tag-ok">Traité</span>` : ""}

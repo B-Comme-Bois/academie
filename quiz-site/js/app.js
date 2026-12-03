@@ -58,7 +58,8 @@ function initSB(){
   } catch(e) { LB.state = "off"; return; }
   sb.auth.onAuthStateChange((ev, session) => {
     const was = ME && ME.id;
-    ME = session ? {id: session.user.id, email: session.user.email || "", admin: !!(ME && ME.id === session.user.id && ME.admin)} : null;
+    // La session est rafraîchie régulièrement (retour sur l’onglet, jeton renouvelé) : on garde les rôles déjà vérifiés du même joueur
+    ME = session ? Object.assign(ME && ME.id === session.user.id ? {...ME} : {}, {id: session.user.id, email: session.user.email || "", admin: !!(ME && ME.id === session.user.id && ME.admin)}) : null;
     if (ME && ME.id !== was) setTimeout(syncFromRemote, 0);
     if (!ME && was) refreshStatic();
   });
@@ -101,7 +102,7 @@ async function pushScore(force){
     total: Math.min(totalPts(), 999999),
     etoiles: Math.min(totalStars(), 18),
     certifie: certified(),
-    progression: {prog:S.prog, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null},
+    progression: {prog:S.prog, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null, jour:S.jour || null},
     maj: new Date().toISOString()
   };
   const sig = JSON.stringify([row.prenom, row.nom, row.agence, row.progression]);

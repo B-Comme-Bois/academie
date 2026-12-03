@@ -58,6 +58,7 @@ mergeRemote = function(r){
   _mPR(r);
   if (r.rev) Object.entries(r.rev).forEach(([id, v]) => { const l = S.rev[id]; if (!l || v.d > l.d) S.rev[id] = v; });
   if (r.serie && r.serie.last && (!S.serie.last || r.serie.last > S.serie.last)) S.serie = r.serie;
+  if (r.jour && r.jour.d === jourISO() && !(S.jour && S.jour.d === r.jour.d)) S.jour = r.jour;
 };
 
 /* ---------- Les questions du jour ---------- */
@@ -66,16 +67,47 @@ function questionsDuJour(){
   const reste = shuffle(Q.filter(q => !due.includes(q))).slice(0, 5 - due.length);
   return {qs: shuffle(due.concat(reste)), nbRevue: due.length};
 }
-function lancerJour(){
+/* Le tirage du jour est fait une seule fois : quitter et revenir redonne les mêmes questions */
+function tirageDuJour(){
+  const j = S.jour;
+  if (j && j.d === jourISO() && Array.isArray(j.ids)) {
+    const qs = j.ids.map(id => QBYID[id]).filter(Boolean);
+    if (qs.length) return {qs, nbRevue: j.rev || 0, repris: true};
+  }
+  const t = questionsDuJour();
+  S.jour = {d: jourISO(), ids: t.qs.map(qid), rev: t.nbRevue}; save();
+  return t;
+}
+function jourPartir(t, entrainement){
   ACAD.inMod = false;
-  const {qs, nbRevue} = questionsDuJour();
-  G = {n:1, mode:"jour", jour:true, nbRevue, qs, i:0, score:0, streak:0, maxStreak:0, ok:0, times:[], wrong:[]};
+  G = {n:1, mode:"jour", jour:true, entrainement: !!entrainement, nbRevue: t.nbRevue, qs: t.qs, i:0, score:0, streak:0, maxStreak:0, ok:0, times:[], wrong:[]};
   question();
+}
+/* Seul le premier passage de la journée compte : ensuite, c’est de l’entraînement, et on le dit avant de commencer */
+function lancerJour(){
+  if (faitAujourdhui()) {
+    const n = serieActive();
+    openSheet(`<h3>Déjà fait aujourd’hui ✓</h3>
+      <p>Ton premier passage a compté${n ? ` : série de <b>${n} jour${n > 1 ? "s" : ""}</b>` : ""}.</p>
+      <p>Tu peux rejouer pour t’entraîner, avec d’autres questions. <b>Ces parties ne comptent pas</b> dans tes questions du jour ni dans ta série.</p>
+      <button class="btn btn-main" id="jourEntr" style="margin-top:14px">M’entraîner quand même</button>`, "Questions du jour déjà faites");
+    document.getElementById("jourEntr").onclick = () => { closeSheet(); jourPartir(questionsDuJour(), true); };
+    return;
+  }
+  const t = tirageDuJour();
+  if (t.repris) {
+    openSheet(`<h3>Tu reprends tes questions du jour</h3>
+      <p>Tu les avais commencées sans les finir. Ce sont <b>les mêmes questions</b> : c’est ce premier tirage qui compte, et ta série est validée quand tu vas au bout.</p>
+      <button class="btn btn-main" id="jourRep" style="margin-top:14px">Reprendre</button>`, "Reprendre les questions du jour");
+    document.getElementById("jourRep").onclick = () => { closeSheet(); jourPartir(t); };
+    return;
+  }
+  jourPartir(t);
 }
 const _qPR = window.question;
 window.question = function(){
   _qPR();
-  if (G && G.jour) { const p = $app.querySelector(".hud .pill"); if (p) p.textContent = "🔥 Questions du jour"; }
+  if (G && G.jour) { const p = $app.querySelector(".hud .pill"); if (p) p.textContent = G.entrainement ? "Entraînement · ne compte pas" : "🔥 Questions du jour"; }
 };
 const _ePR = window.end;
 window.end = function(){ if (G && G.jour) return finJour(); return _ePR(); };
@@ -93,7 +125,7 @@ function finJour(){
     <div style="font-size:64px">🔥</div>
     <h2 style="font-size:26px;font-weight:800">${deja ? "Révision en plus !" : n > 1 ? `${n} jours d’affilée !` : "Série lancée !"}</h2>
     <p class="sub">${ok}/${tot} bonnes réponses${rev ? ` · ${rev} question${rev > 1 ? "s" : ""} revue${rev > 1 ? "s" : ""}` : ""}</p>
-    <p class="small" style="margin:12px 0 20px">${restants ? `Encore ${restants} question${restants > 1 ? "s" : ""} à revoir : elles reviendront les prochains jours.` : "Tu es à jour dans tes révisions."} ${deja ? "" : "Reviens demain pour garder ta série."}</p>
+    <p class="small" style="margin:12px 0 20px">${restants ? `Encore ${restants} question${restants > 1 ? "s" : ""} à revoir : elles reviendront les prochains jours.` : "Tu es à jour dans tes révisions."} ${deja ? "Ton premier passage du jour a déjà compté : celui-ci ne change pas ta série." : "Reviens demain pour garder ta série."}</p>
     <div class="stack">
       <button class="btn btn-main" id="jAcad">Retour à l’académie</button>
       ${wrong.length ? `<button class="btn btn-sec" id="jErr">Revoir mes erreurs</button>` : ""}

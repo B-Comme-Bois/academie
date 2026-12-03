@@ -59,6 +59,24 @@ const svRecord = () => (S.survie && S.survie.record) || 0;
 const svArret = () => { clearInterval(SV.minuteur); SV.minuteur = null; };
 const svNom = j => `${esc(j.prenom || "")} ${j.nom ? esc(j.nom.trim().charAt(0).toUpperCase()) + "." : ""}`.trim();
 
+/* Envoi d’un score ; s’il échoue (hors ligne), le meilleur score de la semaine est gardé pour être renvoyé plus tard */
+async function svEnvoyer(n, sem){
+  let ok = false;
+  if (sb && ME && navigator.onLine !== false) {
+    try { const {error} = await sb.rpc("survie_enregistrer", {p_score: n, p_semaine: sem, p_prenom: S.name || "", p_nom: S.nom || "", p_agence: S.agence || ""}); ok = !error; } catch(e) {}
+  }
+  const att = S.survie && S.survie.attente;
+  if (ok) { if (att && att.sem === sem && att.n <= n) { delete S.survie.attente; save(); } }
+  else if (n > 0) { S.survie = Object.assign({}, S.survie, {attente: {sem, n: att && att.sem === sem ? Math.max(att.n, n) : n}}); save(); }
+  return ok;
+}
+async function svRattraper(){
+  const att = S.survie && S.survie.attente;
+  if (!att || !sb || !ME || navigator.onLine === false) return;
+  if (await svEnvoyer(att.n, att.sem) && S.survie.attente && S.survie.attente.sem === att.sem && S.survie.attente.n === att.n) { delete S.survie.attente; save(); }
+}
+window.addEventListener("online", () => { svRattraper(); });
+
 /* Écran d’entrée */
 async function survieEntree(){
   svArret(); try { stopTimer(); } catch(e) {} onLB = null;
@@ -82,6 +100,7 @@ async function survieEntree(){
   document.getElementById("svGo").onclick = survieLancer;
   window.scrollTo(0, 0);
   if (!sb || !ME) return;
+  await svRattraper();
   try {
     const [ac, ag] = await Promise.all([
       sb.from("survie").select("prenom,nom,record").order("record", {ascending: false}).limit(1),
@@ -162,7 +181,7 @@ function survieRepondre(i){
 async function survieFin(q, maReponse){
   svArret();
   const n = SV.n, ancien = svRecord(), record = n > ancien;
-  S.survie = {record: Math.max(ancien, n)}; save();
+  S.survie = Object.assign({}, S.survie, {record: Math.max(ancien, n)}); save();
   const bonne = q ? q.a[0] : "";
   $app.innerHTML = `<section class="sv">
     <div class="sv-fin-hero"><div style="flex:1;padding-bottom:18px">
@@ -190,7 +209,11 @@ async function survieFin(q, maReponse){
   window.scrollTo(0, 0);
   if (!sb || !ME) { document.querySelector("#svCl p").textContent = "Connecte-toi pour entrer au classement."; return; }
   const sem = svSemaine();
-  try { await sb.rpc("survie_enregistrer", {p_score: n, p_semaine: sem, p_prenom: S.name || "", p_nom: S.nom || "", p_agence: S.agence || ""}); } catch(e) {}
+  const envoye = await svEnvoyer(n, sem);
+  if (!envoye) {
+    const p = document.querySelector("#svCl p"); if (p) p.textContent = "Tu es hors ligne : ton score est gardé, il sera envoyé au retour du réseau.";
+    return;
+  }
   try {
     let qq = sb.from("survie").select("joueur,prenom,nom,record_semaine").eq("semaine", sem).order("record_semaine", {ascending: false}).limit(50);
     if (S.agence && S.agence !== "Autre") qq = qq.eq("agence", S.agence);

@@ -59,21 +59,26 @@ do $$ declare t text; begin
 end $$;
 
 -- 2. Le catalogue de la famille Agencement : les 12 produits enseignés dans l'app.
--- Emplacements : uniquement les usages cités dans les fiches de l'académie. Prix : réglage A. Gammes : à valider.
+-- Emplacements : les usages cités dans les fiches de l'académie, ajustés par Robin le 3 déc. 2026
+-- (compact stratifié aussi en plan de travail ; pas de crédence en massif 3 plis). Prix : réglage A. Gammes : à valider.
 insert into public.maison_catalogue (produit, nom, gamme, prix, base, emplacements, ordre) values
   ('mel',       'Mélaminé',                  'entree', 30, true,  '{meubles,table}', 1),
   ('strat',     'Stratifié décor',           'milieu', 45, true,  '{plan,credence}', 2),
   ('ptagglo',   'Plan de travail aggloméré', 'entree', 35, true,  '{plan}', 3),
-  ('compact',   'Compact stratifié',         'milieu', 55, true,  '{terrasse}', 4),
+  ('compact',   'Compact stratifié',         'milieu', 55, true,  '{plan,terrasse}', 4),
   ('composite', 'Composites alu / PVC',      'milieu', 45, true,  '{plaque}', 5),
   ('about',     'Lamellé-collé abouté',      'entree', 40, true,  '{plan}', 6),
-  ('troisplis', 'Massif 3 plis',             'milieu', 50, true,  '{credence,table}', 7),
+  ('troisplis', 'Massif 3 plis',             'milieu', 50, true,  '{table}', 7),
   ('hdf',       'Compact fibre HD',          'milieu', 0,  false, '{plan}', 8),
   ('solid',     'Résine / solid surface',    'haut',   0,  false, '{plan,credence}', 9),
   ('essf',      'Panneau essences fines',    'haut',   0,  false, '{meubles,table}', 10),
   ('placage',   'Placage essences fines',    'haut',   0,  false, '{plan,meubles}', 11),
   ('nonabout',  'Lamellé-collé non abouté',  'haut',   0,  false, '{plan,meubles,table}', 12)
 on conflict (produit) do nothing;
+-- Sur une base où le catalogue existait déjà : on applique les deux ajustements du 3 déc.
+update public.maison_catalogue set emplacements = '{plan,terrasse}' where produit = 'compact';
+update public.maison_catalogue set emplacements = '{table}' where produit = 'troisplis';
+delete from public.maison_poses where emplacement = 'credence' and produit = 'troisplis';
 
 -- 3. Qui voit la maison pendant le test : les administrateurs et les testeurs désignés
 create or replace function public.maison_acces() returns boolean

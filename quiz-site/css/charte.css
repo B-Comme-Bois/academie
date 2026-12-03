@@ -32,13 +32,21 @@ html .action-jour.fini .cta{background:var(--jaune);color:#1D1D1B}
 html .reperes button{background:var(--surface)}
 
 /* Sombre : on garde les fonds sombres, les accents restent ceux de la charte */
+/* Le fond de page est plus sombre que les cartes, et chaque carte a un liseré : on voit où elle s’arrête */
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#1D1D1B;--surface:#2A2622;--surface2:#352F2A;--muted:#C9BEB7;--line:#40382F}
+  :root:not([data-theme="light"]){--bg:#131211;--surface:#2A2622;--surface2:#39322C;--muted:#C9BEB7;--line:#4D443A}
   :root:not([data-theme="light"]) body .action-jour{background:#3A2F1C;color:#F7F0EA;box-shadow:0 5px 0 #2A2216}
+  :root:not([data-theme="light"]) body .sv-bandeau{background:#2A2622;box-shadow:inset 0 0 0 1.5px #4D443A}
+  :root:not([data-theme="light"]) .nav3 button,:root:not([data-theme="light"]) .fam,:root:not([data-theme="light"]) .blague,:root:not([data-theme="light"]) .reperes button,:root:not([data-theme="light"]) .icon-btn{box-shadow:inset 0 0 0 1px #3A332C}
 }
-:root[data-theme="dark"]{--bg:#1D1D1B;--surface:#2A2622;--surface2:#352F2A;--muted:#C9BEB7;--line:#40382F}
+:root[data-theme="dark"]{--bg:#131211;--surface:#2A2622;--surface2:#39322C;--muted:#C9BEB7;--line:#4D443A}
 :root[data-theme="dark"] body .action-jour{background:#3A2F1C;color:#F7F0EA;box-shadow:0 5px 0 #2A2216}
+:root[data-theme="dark"] body .sv-bandeau{background:#2A2622;box-shadow:inset 0 0 0 1.5px #4D443A}
+:root[data-theme="dark"] .nav3 button,:root[data-theme="dark"] .fam,:root[data-theme="dark"] .blague,:root[data-theme="dark"] .reperes button,:root[data-theme="dark"] .icon-btn{box-shadow:inset 0 0 0 1px #3A332C}
 
 /* Texte noir sur les couleurs d’univers (charte) */
 html .fam .go-mod{color:#1D1D1B}
 html .jourcard .go{color:#1D1D1B}
+
+/* Sur le jaune poussin, le texte reste noir (lisible aussi en mode sombre) */
+html .bureau-gauche .nav-accueil,html .carte-bureau .ligne-cl.moi,html .sv-cl .ligne.moi,html .sv-rec.ag{color:#1D1D1B}

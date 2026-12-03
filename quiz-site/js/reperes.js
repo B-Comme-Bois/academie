@@ -57,11 +57,11 @@ academie = function(){
   bar.insertAdjacentHTML("afterend", `<div class="reperes">
     <button id="repPts">⭐ ${fmt(totalPts())} <small>pts</small></button>
     <button id="repRang" style="${RANG.txt ? "" : "display:none"}">🏅 ${RANG.txt}</button>
-    ${n ? `<span id="repSerie" class="rep-flamme" title="Série de ${n} jour${n > 1 ? "s" : ""} d’affilée">🔥 ${n} <small>j</small></span>` : ""}
+    ${n ? `<button id="repSerie" title="Série de ${n} jour${n > 1 ? "s" : ""} d’affilée">🔥 ${n} <small>j</small></button>` : ""}
     <button id="repCert">🎓 ${certified() ? "Certifié" : `${nr}/5`}</button>
   </div>`);
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
-  on("repPts", () => profile()); on("repCert", () => profile()); on("repRang", () => leaderboard());
+  on("repPts", () => profile()); on("repCert", () => profile()); on("repRang", () => leaderboard()); on("repSerie", () => lancerJour());
   chargerRang();
   // 2. Action du jour, juste sous la barre d’onglets
   const a = actionDuJour(), nav = $app.querySelector(".nav3");

@@ -18,9 +18,23 @@ const RPC={est_admin:true,est_animateur:true,salle_now:new Date().toISOString(),
  duel_repondre:{id:'D2',seed:'zz',challenger:'y',opponent:'me',c_nom:'Julie M.',o_nom:'Robin B.',status:'accepte',cree:new Date().toISOString(),debut:new Date(Date.now()+2500).toISOString()},
  salle_creer:{id:'S1',code:'4827',famille:'agencement',sousfam:'',nb:5,seed:'abc',etat:'lobby',q:-1},
  salle_rejoindre:{id:'S1',code:'4827',famille:'agencement',sousfam:'',nb:5,seed:'abc',etat:'lobby',q:-1}};
+/* Ma maison : un faux serveur minimal, avec un état qui évolue comme la vraie base */
+const MZ={acces:true,solde:300,nouveau:43,semaine:'2026-S49',module:true,produits:[],poses:{},coffres:[{id:1,essence:'noyer'}],jours:3,defi:true,chantier:false,catalogue:[
+ {produit:'mel',nom:'Mélaminé',gamme:'entree',prix:30,base:true,emplacements:['meubles','table']},{produit:'strat',nom:'Stratifié décor',gamme:'milieu',prix:45,base:true,emplacements:['plan','credence']},
+ {produit:'ptagglo',nom:'Plan de travail aggloméré',gamme:'entree',prix:35,base:true,emplacements:['plan']},{produit:'compact',nom:'Compact stratifié',gamme:'milieu',prix:55,base:true,emplacements:['terrasse']},
+ {produit:'composite',nom:'Composites alu / PVC',gamme:'milieu',prix:45,base:true,emplacements:['plaque']},{produit:'about',nom:'Lamellé-collé abouté',gamme:'entree',prix:40,base:true,emplacements:['plan']},
+ {produit:'troisplis',nom:'Massif 3 plis',gamme:'milieu',prix:50,base:true,emplacements:['credence','table']},{produit:'hdf',nom:'Compact fibre HD',gamme:'milieu',prix:0,base:false,emplacements:['plan']},
+ {produit:'solid',nom:'Résine / solid surface',gamme:'haut',prix:0,base:false,emplacements:['plan','credence']},{produit:'essf',nom:'Panneau essences fines',gamme:'haut',prix:0,base:false,emplacements:['meubles','table']},
+ {produit:'placage',nom:'Placage essences fines',gamme:'haut',prix:0,base:false,emplacements:['plan','meubles']},{produit:'nonabout',nom:'Lamellé-collé non abouté',gamme:'haut',prix:0,base:false,emplacements:['plan','meubles','table']}]};
+function maisonFaux(n,a){const copie=()=>JSON.parse(JSON.stringify(MZ));
+ if(n==='maison_acheter'){MZ.solde-=MZ.catalogue.find(x=>x.produit===a.p_produit).prix;MZ.produits.push(a.p_produit)}
+ if(n==='maison_poser'){if(a.p_produit)MZ.poses[a.p_emplacement]=a.p_produit;else delete MZ.poses[a.p_emplacement]}
+ if(n==='maison_chantier'){MZ.solde+=a.p_bon?50:25;MZ.chantier=true}
+ if(n==='maison_ouvrir_coffre'){MZ.coffres=[];MZ.produits.push('solid');return {type:'produit',produit:'solid',essence:'noyer',etat:copie()}}
+ return copie();}
 window.supabase={createClient:()=>({
  auth:{onAuthStateChange:(cb)=>{window.__cb=cb},signInWithOtp:async()=>({error:null}),verifyOtp:async()=>({error:null}),signOut:async()=>({})},
  from:qb,
- rpc:async(n,a)=>{__calls.push(['rpc',n]);if(n==='duel_resultat')return {data:Object.assign({},RPC.duel_repondre,{status:'termine',c_score:1000,c_bonnes:4,o_score:a.score,o_bonnes:a.bonnes}),error:null};if(n==='salle_etat')return {data:Object.assign({},RPC.salle_creer,{etat:a.p_etat,q:a.p_q,q_debut:new Date().toISOString()}),error:null};return {data:RPC[n]!==undefined?RPC[n]:null,error:null}},
+ rpc:async(n,a)=>{__calls.push(['rpc',n]);if(n.indexOf('maison_')===0)return {data:maisonFaux(n,a||{}),error:null};if(n==='duel_resultat')return {data:Object.assign({},RPC.duel_repondre,{status:'termine',c_score:1000,c_bonnes:4,o_score:a.score,o_bonnes:a.bonnes}),error:null};if(n==='salle_etat')return {data:Object.assign({},RPC.salle_creer,{etat:a.p_etat,q:a.p_q,q_debut:new Date().toISOString()}),error:null};return {data:RPC[n]!==undefined?RPC[n]:null,error:null}},
  channel:()=>{const c={on:()=>c,subscribe:()=>c,send:()=>{}};return c},removeChannel:()=>{}
 })};

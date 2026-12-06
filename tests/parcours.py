@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'captures/{tag}_1.png',full_page=True)
     pg.click('.av'); w(300); ok("famille à venir : fenêtre", ev("!!document.getElementById('sheet')")); pg.click('#closeSheet')
     # Agencement niveau 1
-    pg.click('#famAgencement'); w(300); ok("carte des niveaux", ev("document.querySelectorAll('.ch-noeud').length")==6)
+    pg.click('#famAgencement'); w(300); ok("carte des niveaux : 8 niveaux, bonus et experts", ev("document.querySelectorAll('.ch-noeud').length")==10)
     pg.click('.ch-noeud[data-l="1"]'); w(200)
     for i in range(10):
         ev("answer(G.opts.findIndex(o=>o.ok))"); w(40)
@@ -103,6 +103,23 @@ with sync_playwright() as p:
     ok("bois massif : pas de bouton fiche, signalement possible", ev("!document.getElementById('fiche') && !!document.getElementById('report')"))
     ok("défi : questions datées exclues avant leur semaine", ev("(()=>{const q={l:0,f:'reflexe',fam:'bois-massif',des:'2999-01-01',q:'test',a:['a','b','c'],x:''};const a=defiQuestions().map(x=>x.q).join();Q.push(q);const b=defiQuestions().map(x=>x.q).join();Q.pop();return a===b})()"))
     ev("academie()"); w(200)
+    # parcours à 8 niveaux, experts et grade Maître panneautier
+    ok("questions : 3 nouveaux niveaux, défi final, experts", ev("[5,6,7].every(n=>Q.filter(q=>q.l===n).length>=10) && poolNiveau(8).length>140 && Q.filter(q=>q.l===10).length>=30 && Q.filter(q=>q.l===9).length>=20"))
+    ok("chaque question a 3 réponses et une fiche ou un thème", ev("Q.every(q=>q.a.length===3 && new Set(q.a).size===3 && (FICHES[q.f]||THEMES[q.f]))"))
+    ok("chaque fiche a son image", ev("Object.keys(FICHES).every(k=>!!IMG[FICHES[k].img])"))
+    ok("ancienne progression convertie : défi final à repasser, bonus conservé", ev("JSON.stringify(progV2({1:{best:1,stars:3},5:{best:9,stars:3},6:{best:7,stars:2}}))")=='{"1":{"best":1,"stars":3},"9":{"best":7,"stars":2}}')
+    sauve=ev("JSON.stringify(S.prog)")
+    ev("[1,2,3,4,5,6,7].forEach(k=>S.prog[k]={best:1000,stars:2}); delete S.prog[8]; delete S.prog[10]")
+    ok("7 niveaux réussis : pas encore certifié, experts fermés", ev("!certified() && !unlocked(10) && unlocked(8) && niveauxReussis()===7"))
+    ev("S.prog[8]={best:1000,stars:1}")
+    ok("8 niveaux : certifié, experts ouverts, pas encore Maître", ev("certified() && unlocked(10) && !maitre()"))
+    ev("start(10,'jeu')"); w(300)
+    ok("module Experts : 10 questions de niveau 10, annoncé", ev("G.qs.length===10 && G.qs.every(q=>q.l===10) && /experts/i.test(document.querySelector('.qcount').textContent)"))
+    ev("(()=>{const q=G.qs.findIndex(x=>x.f==='normes'); if(q>0){G.i=q; question();} answer(G.opts.findIndex(o=>o.ok))})()"); w(150)
+    ok("question de normes : pas de bouton fiche", ev("G.qs[G.i].f!=='normes' || !document.getElementById('fiche')"))
+    ev("stopTimer(); S.prog[10]={best:900,stars:1}; academie()"); w(300)
+    ok("grade Maître panneautier affiché", ev("maitre()") and "Maître panneautier" in ev("document.getElementById('repCert').textContent"))
+    ev("S.prog=JSON.parse(%s); save(); academie()" % repr(sauve)); w(200)
     # dernière version : rechargement automatique seulement depuis un écran calme
     ev("academie()"); w(200)
     ok("version : empreinte des fichiers relevée", ev("(async()=>{VERSION.base=null; await versionVerifier(true); return typeof VERSION.base==='string' && VERSION.base.length>10})()"))
@@ -114,7 +131,7 @@ with sync_playwright() as p:
     ev("()=>{ME.anim=true; __cb('TOKEN_REFRESHED',{user:{id:'me',email:'robin@bouney.fr'}})}"); w(300)
     ok("animateur conservé après rafraîchissement de session", ev("ME.anim===true"))
     # fiches
-    ev("academie()"); w(200); pg.click('#nFi'); w(300); ok("fiches", ev("document.querySelectorAll('.fcard').length")==12, ev("document.querySelectorAll('.fcard').length"))
+    ev("academie()"); w(200); pg.click('#nFi'); w(300); ok("fiches : 20", ev("document.querySelectorAll('.fcard').length")==20, ev("document.querySelectorAll('.fcard').length"))
     pg.click('.fcard'); w(300); ok("fiche ouverte", ev("!!document.getElementById('sheet')")); pg.click('#closeSheet')
     pg.click('[data-ff="bardage"]'); w(200); ok("fiches autre famille", ev("!!document.querySelector('.sfh')"))
     # trophées

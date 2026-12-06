@@ -25,9 +25,11 @@ const BADGES = {
 
 /* ---------- Sauvegarde locale ---------- */
 const KEY = "bcb-quiz-v1";
-const fresh = () => ({name:"", nom:"", agence:"", prog:{}, badges:[], fam:{}, theme:"", certDate:""});
+const fresh = () => ({name:"", nom:"", agence:"", prog:{}, badges:[], fam:{}, theme:"light", certDate:""});
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch(e) {}
+// Le mode clair est le réglage de base. « Auto » (suivre l’appareil) ne reste que si le joueur l’a choisi lui-même.
+if (!S.theme && !S.themeAuto) S.theme = "light";
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 function applyTheme(){ if (S.theme) document.documentElement.setAttribute("data-theme", S.theme); else document.documentElement.removeAttribute("data-theme"); }
 applyTheme();
@@ -573,9 +575,9 @@ function profile(){
     await sb.auth.signOut(); ME = null; profile();
   };
   $app.querySelectorAll(".famrow").forEach(b => b.onclick = () => openFiche(b.dataset.f));
-  $app.querySelectorAll(".toggle button").forEach(b => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); profile(); });
+  $app.querySelectorAll(".toggle button").forEach(b => b.onclick = () => { S.theme = b.dataset.t; S.themeAuto = !S.theme; save(); applyTheme(); profile(); });
   document.getElementById("reset").onclick = () => {
-    if (confirm("Effacer tous tes scores, étoiles et badges sur cet appareil ?")) { const n=S.name, a=S.agence, t=S.theme; S = fresh(); S.name=n; S.agence=a; S.theme=t; save(); profile(); }
+    if (confirm("Effacer tous tes scores, étoiles et badges sur cet appareil ?")) { const n=S.name, a=S.agence, t=S.theme, ta=S.themeAuto; S = fresh(); S.name=n; S.agence=a; S.theme=t; S.themeAuto=ta; save(); profile(); }
   };
   window.scrollTo(0,0);
 }

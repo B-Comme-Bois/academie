@@ -173,7 +173,7 @@ function reglages(){
   });
   segClick("anim", v => { S.reg.anim = v; if (v !== "off") bienJoue(0, "Bien joué", "Aperçu"); });
   segClick("nb", v => { S.reg.nbJour = +v; });
-  segClick("th", v => { S.theme = v; applyTheme(); });
+  segClick("th", v => { S.theme = v; S.themeAuto = !v; applyTheme(); });
   segClick("tx", v => { S.reg.grand = v === "g"; appliquerReglages(); });
   document.getElementById("sVib").onchange = e => { S.reg.vib = e.target.checked; save(); if (S.reg.vib) navigator.vibrate(40); };
   document.getElementById("sZen").onchange = e => { S.reg.zen = e.target.checked; save(); };
@@ -183,7 +183,7 @@ function reglages(){
   on("sPriv", () => privacy());
   on("sReset", () => {
     if (!confirm("Effacer tous tes scores, étoiles, badges et révisions sur cet appareil ?")) return;
-    const keep = {name: S.name, nom: S.nom, agence: S.agence, theme: S.theme, reg: S.reg};
+    const keep = {name: S.name, nom: S.nom, agence: S.agence, theme: S.theme, themeAuto: S.themeAuto, reg: S.reg};
     S = Object.assign(fresh(), keep, {rev: {}, serie: {last: "", n: 0, best: 0}}); save(); reglages();
   });
   window.scrollTo(0,0);

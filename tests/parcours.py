@@ -110,6 +110,8 @@ with sync_playwright() as p:
     pg.click('[data-nb="5"]')
     ev("document.getElementById('sZen').click()"); ev("start(1,'jeu')"); ok("mode zen = sans chrono", ev("G.mode")=="revision" and ev("!document.getElementById('timer')"))
     ev("S.reg.zen=false;save();reglages()"); w(200)
+    ok("mode clair par défaut", ev("document.documentElement.dataset.theme")=="light" and ev("S.theme")=="light")
+    pg.click('[data-th=""]'); w(100); ok("« Auto » reste possible si on le choisit", ev("!document.documentElement.dataset.theme && S.themeAuto===true"))
     pg.click('[data-th="dark"]'); pg.click('[data-tx="g"]'); w(200); ok("thème sombre + grand texte", ev("document.documentElement.dataset.theme")=="dark" and ev("document.documentElement.classList.contains('grand')"))
     pg.click('[data-th=""]'); pg.click('[data-tx="n"]')
     pg.click('#sPriv'); w(200); ok("confidentialité + récap", "récap du lundi" in ev("document.getElementById('sheet').innerText")); pg.click('#closeSheet')

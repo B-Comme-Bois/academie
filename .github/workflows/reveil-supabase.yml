@@ -6,14 +6,12 @@ on:
   workflow_dispatch:          # bouton « Run workflow » pour le lancer à la main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   reveil:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
       - name: Réveiller la base Supabase
         env:
           SUPABASE_URL: https://yudbpqktalngxjddgwlc.supabase.co
@@ -24,12 +22,3 @@ jobs:
             -H "Content-Type: application/json" -d '{}')
           echo "Réponse Supabase : $code"
           test "$code" = "200"
-
-      - name: Noter le passage (garde la tâche active)
-        run: |
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/dernier-reveil.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/dernier-reveil.txt
-          git commit -m "Réveil Supabase" || echo "Rien à noter"
-          git push

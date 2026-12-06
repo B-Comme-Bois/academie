@@ -200,7 +200,7 @@ function home(){
       <img class="logo" src="${IMG.logo}" alt="B comme bois">
       ${S.name ? `<button class="icon-btn" id="toProfile" aria-label="Mes trophées">🏆</button>` : ""}
     </div>
-    <div class="hero"><img src="${IMG.hero}" alt=""><span class="badge-q">${Q.length} questions · 6 niveaux</span></div>
+    <div class="hero"><img src="${IMG.hero}" alt=""><span class="badge-q">${Q.length} questions · 8 niveaux</span></div>
     <div>
       <h1 class="title">Quiz panneaux d’agencement</h1>
       <p class="sub">Mélaminé, compact, solid surface, massif… Choisis toujours le bon panneau.</p>
@@ -539,7 +539,7 @@ function fiches(from){
     <button class="icon-btn" id="back" aria-label="Retour">←</button>
     <h2>Fiches panneaux</h2>
   </div>
-  <p class="small" style="margin:-6px 0 14px">Les 12 familles de la présentation. Touche une fiche pour réviser.</p>
+  <p class="small" style="margin:-6px 0 14px">Les 20 fiches de l’Agencement. Touche une fiche pour réviser.</p>
   <div class="fgrid">
     ${Object.keys(FAM).map(f=>`<button class="fcard" data-f="${f}"><span class="fi"><img src="${IMG[FICHES[f].img]}" alt=""></span><b>${FAM[f]}</b><small>${FICHES[f].aspect}</small></button>`).join("")}
   </div>`;
@@ -627,7 +627,7 @@ function certificate(){
     ${S.agence && S.agence!=="Autre" ? `<p><b>${esc(S.agence)}</b></p>` : ""}
     <div class="cstars">${Array.from({length:15},(_,i)=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<st?'#FCD415':'#E6D9CE'}"/></svg>`).join("")}</div>
     <p>${st}/24 étoiles · ${fmt(totalPts())} points</p>
-    <p>Les 12 familles de panneaux maîtrisées le ${d}</p>
+    <p>Les 20 familles de panneaux maîtrisées le ${d}</p>
   </div>
   <p class="small" style="text-align:center">Fais une capture d’écran pour le garder ou le partager.</p>`;
   document.getElementById("back").onclick = profile;

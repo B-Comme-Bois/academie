@@ -66,7 +66,7 @@ academie = function(){
     const f = FAMILLES.find(x => x.dispo), nr = niveauxReussis(), suiv = prochainNiveau();
     fams.insertAdjacentHTML("beforebegin", `<h3 class="ac-h">Mes formations</h3>`);
     fams.innerHTML = `<button class="ac-row mod" id="famAgencement" style="--fc:${f.c}">
-      ${anneau(nr, 5, f.c)}
+      ${anneau(nr, NIV_CERT.length, f.c)}
       <span class="tx"><b>${esc(f.nom)}</b><span>${esc(suiv.txt)}</span><small>${esc(suiv.meta)}</small>${certified() ? `<span class="cert">🎓 Certifié</span>` : ""}</span>
       ${CHEVRON}</button>
       <button class="ac-row" id="defiGo">

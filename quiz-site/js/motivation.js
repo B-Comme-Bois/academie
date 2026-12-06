@@ -37,7 +37,7 @@ async function imageCertificat(){
   x.fillStyle = "#1D1D1B"; x.font = F(600, 30);
   x.fillText(`${st}/24 étoiles · ${fmt(totalPts())} points`, W / 2, 850);
   const d = new Date(S.certDate || Date.now()).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
-  x.fillStyle = "#6B625C"; x.font = F(500, 28); x.fillText(`Les 12 familles de panneaux maîtrisées le ${d}`, W / 2, 900);
+  x.fillStyle = "#6B625C"; x.font = F(500, 28); x.fillText(`Les 20 familles de panneaux maîtrisées le ${d}`, W / 2, 900);
   x.fillStyle = "#1D1D1B"; x.font = F(800, 26); x.fillText("L’académie B comme bois", W / 2, 990);
   x.fillStyle = "#8A817B"; x.font = F(500, 22); x.fillText("Bouney · Beaumartin · Batibois · DockBois", W / 2, 1026);
   return new Promise(ok => c.toBlob(ok, "image/png"));

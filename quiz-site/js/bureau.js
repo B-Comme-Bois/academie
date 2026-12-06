@@ -136,7 +136,7 @@ function accueilBureau(){
   const faits = NIV_CERT.filter(n => S.prog[n] && S.prog[n].stars > 0).length;
   d.insertAdjacentHTML("beforeend", `<div class="carte-bureau"><h3 style="display:flex;justify-content:space-between">${faits}/8 vers ton certificat <span aria-hidden="true">🎓</span></h3>
     <div class="cases" role="img" aria-label="${faits} niveaux réussis sur 8">${NIV_CERT.map(n => `<i class="${n <= faits ? "ok" : ""}"></i>`).join("")}</div>
-    <p class="small" style="margin:0 0 10px">${faits >= 5 ? "Certificat obtenu : bravo !" : "Réussis les 5 niveaux d’Agencement pour décrocher ton certificat d’expert."}</p>
+    <p class="small" style="margin:0 0 10px">${faits >= 8 ? "Certificat obtenu : bravo !" : "Réussis les 8 niveaux d’Agencement pour décrocher ton certificat d’expert."}</p>
     <button class="lien" id="bureauTr">Voir mes trophées</button></div>`);
   grille.append(g, c, d); a.appendChild(grille); a.classList.add("ecran-accueil");
   document.getElementById("bureauTr").onclick = () => { const b = document.getElementById("nTr"); if (b) b.click(); };

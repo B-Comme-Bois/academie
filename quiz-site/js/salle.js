@@ -238,7 +238,7 @@ function salleRender(){
       h = `<div class="hostv">${top}<h2 style="text-align:center;font-size:28px;font-weight:800;margin:6px 0 16px">Classement après ${s.q + 1} question${s.q ? "s" : ""}</h2>
         <div class="board">${J.slice(0, 5).map((j, i) => `<div class="lbrow"><span class="rank${i < 3 ? " r" + (i + 1) : ""}">${i + 1}</span><span class="lbname"><b>${esc(j.nom)}</b><small>${esc(j.agence || "")}</small></span><span class="lbpts">${fmt(j.score)} pts</span></div>`).join("")}</div></div>`;
     } else {
-      const r = J.findIndex(j => j.joueur === ME.id), me = J[r];
+      const r = J.findIndex(j => j.joueur === (ME || INVITE || {}).id), me = J[r];
       h = `${top}<div class="bigmsg"><div class="em">🏅</div><h2>Tu es ${r + 1}${r === 0 ? "er" : "e"} sur ${J.length}</h2><p class="sub">${fmt(me ? me.score : 0)} points</p></div>`;
     }
   } else if (s.etat === "fini") {
@@ -249,7 +249,7 @@ function salleRender(){
         <div class="board">${J.slice(3).map((j, i) => `<div class="lbrow"><span class="rank">${i + 4}</span><span class="lbname"><b>${esc(j.nom)}</b><small>${esc(j.agence || "")}</small></span><span class="lbpts">${fmt(j.score)} pts</span></div>`).join("")}</div>
         <div style="max-width:420px;margin:20px auto 0"><button class="btn btn-main" id="sFin">Fermer la salle</button></div></div>`;
     } else {
-      const r = J.findIndex(j => j.joueur === ME.id), me = J[r];
+      const r = J.findIndex(j => j.joueur === (ME || INVITE || {}).id), me = J[r];
       h = `${top}<div class="bigmsg"><div class="em">${r === 0 ? "🥇" : r === 1 ? "🥈" : r === 2 ? "🥉" : "👏"}</div><h2>${r + 1}${r === 0 ? "er" : "e"} sur ${J.length} !</h2>
         <p class="sub">${fmt(me ? me.score : 0)} points · ${me ? me.bonnes : 0}/${s.nb} bonnes réponses</p><div style="height:14px"></div><button class="btn btn-main" id="sFin">Retour à l’académie</button></div>`;
     }

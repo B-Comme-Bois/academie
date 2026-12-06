@@ -12,6 +12,18 @@ with sync_playwright() as p:
     ev=pg.evaluate; w=pg.wait_for_timeout
     pg.goto(os.environ.get('SITE_URL','http://localhost:8000/index.html')); w(900); ev("S.aideVue=true;save()")
     ok("page d'ouverture", ev("!!document.querySelector('.ouv')"))
+    # sans compte : l'académie est fermée, seule la salle animée est ouverte
+    ok("sans compte : pas d'accès à l'académie", ev("(()=>{academie(); return !!document.querySelector('.ouv') && !document.getElementById('actionJour')})()"))
+    ok("sans compte : ni niveau, ni questions du jour, ni Survie, ni fiche", ev("(()=>{start(1,'jeu'); const a=!document.querySelector('.answers'); lancerJour(); const b=!document.querySelector('.answers'); survieLancer(); const c=!document.querySelector('.answers'); openFiche('mel'); const d=!document.getElementById('sheet'); return a&&b&&c&&d})()"))
+    ok("sans compte : entrée « Rejoindre une salle » sur l'ouverture", ev("!!document.getElementById('landSalle')"))
+    pg.click('#landSalle'); w(200); pg.fill('#sCode','4827'); pg.click('#sJoin'); w(200)
+    ok("invité : prénom demandé", "prénom" in ev("document.getElementById('sMsg').textContent") and ev("!window.__anon"))
+    pg.fill('#sNom','Camille'); pg.click('#sJoin'); w(700)
+    ok("invité : entre dans la salle avec une connexion anonyme", ev("window.__anon===1 && !!SALLE.s && SALLE.role==='joueur' && !ME && !!INVITE"), ev("JSON.stringify([window.__anon,!!SALLE.s,!!ME,!!INVITE])"))
+    ok("invité : appel salle_rejoindre", ev("__calls.some(c=>c[1]==='salle_rejoindre')"))
+    ev("quitterSalle()"); w(300)
+    ok("invité : en sortant, retour à l'ouverture et déconnexion", ev("!!document.querySelector('.ouv') && !INVITE && window.__sorties>=1"))
+    ev("accueil()"); w(200)
     pg.click('#landGo'); w(200)
     ok("création de compte affichée", ev("document.querySelector('.hh')?.textContent")=="Créer mon compte", ev("document.querySelector('.hh')?.textContent"))
     pg.fill('#email','a@b.fr'); pg.click('#sendLink'); w(150)

@@ -28,16 +28,16 @@ async function imageCertificat(){
   } catch(e) {}
   x.textAlign = "center"; x.fillStyle = "#C77660"; x.font = F(800, 30);
   x.fillText("C E R T I F I C A T", W / 2, 370);
-  x.fillStyle = "#1D1D1B"; x.font = F(800, 64); x.fillText("Expert panneaux d’agencement", W / 2, 460);
+  x.fillStyle = "#1D1D1B"; x.font = F(800, 64); x.fillText(maitre() ? "Maître panneautier" : "Expert panneaux d’agencement", W / 2, 460);
   x.fillStyle = "#6B625C"; x.font = F(500, 30); x.fillText("décerné à", W / 2, 530);
   x.fillStyle = "#C77660"; x.font = F(800, 86); x.fillText([S.name, S.nom].filter(Boolean).join(" ") || "Expert", W / 2, 640);
   if (S.agence && S.agence !== "Autre") { x.fillStyle = "#1D1D1B"; x.font = F(700, 36); x.fillText(S.agence, W / 2, 700); }
-  const st = [1, 2, 3, 4, 5].reduce((s, n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
+  const st = NIV_CERT.reduce((s, n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
   for (let i = 0; i < 15; i++) { x.fillStyle = i < st ? "#FCD415" : "#E6D9CE"; x.font = F(400, 40); x.fillText("★", W / 2 - 7 * 46 + i * 46, 790); }
   x.fillStyle = "#1D1D1B"; x.font = F(600, 30);
-  x.fillText(`${st}/15 étoiles · ${fmt(totalPts())} points`, W / 2, 850);
+  x.fillText(`${st}/24 étoiles · ${fmt(totalPts())} points`, W / 2, 850);
   const d = new Date(S.certDate || Date.now()).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
-  x.fillStyle = "#6B625C"; x.font = F(500, 28); x.fillText(`Les 12 familles de panneaux maîtrisées le ${d}`, W / 2, 900);
+  x.fillStyle = "#6B625C"; x.font = F(500, 28); x.fillText(`Les 20 familles de panneaux maîtrisées le ${d}`, W / 2, 900);
   x.fillStyle = "#1D1D1B"; x.font = F(800, 26); x.fillText("L’académie B comme bois", W / 2, 990);
   x.fillStyle = "#8A817B"; x.font = F(500, 22); x.fillText("Bouney · Beaumartin · Batibois · DockBois", W / 2, 1026);
   return new Promise(ok => c.toBlob(ok, "image/png"));
@@ -53,7 +53,7 @@ certificate = function(){
     a.href = u; a.download = nomF; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   };
   document.getElementById("certShare").onclick = async () => {
-    const texte = `🎓 Je suis certifié « Expert panneaux d’agencement » sur l’académie B comme bois !`;
+    const texte = `🎓 Je suis certifié « ${maitre() ? "Maître panneautier" : "Expert panneaux d’agencement"} » sur l’académie B comme bois !`;
     try {
       const f = new File([await imageCertificat()], nomF, {type: "image/png"});
       if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: texte}); return; }
@@ -187,8 +187,8 @@ function indiceBadge(id){
     if (s) return {score: 80 + s * 5, hint: `Tu as ${s} ★ au niveau ${lvl.n} : vise le sans-faute`};
     return unlocked(lvl.n) ? {score: 55, hint: `Niveau ${lvl.n} débloqué : tente le sans-faute`} : {score: 10, hint: `Débloque d’abord le niveau ${lvl.n}`};
   }
-  if (id === "diplome") { const r = 5 - niveauxReussis(); return {score: 100 - r * 12, hint: `Plus que ${r} niveau${r > 1 ? "x" : ""} à réussir`}; }
-  if (id === "sansfaute") { const m = Math.max(0, ...[1, 2, 3, 4, 5, 6].map(n => (S.prog[n] && S.prog[n].stars) || 0)); return {score: m >= 2 ? 88 : 60, hint: "Fais 10/10 sur n’importe quel niveau"}; }
+  if (id === "diplome") { const r = 8 - niveauxReussis(); return {score: 100 - r * 12, hint: `Plus que ${r} niveau${r > 1 ? "x" : ""} à réussir`}; }
+  if (id === "sansfaute") { const m = Math.max(0, ...LEVELS.map(l => l.n).map(n => (S.prog[n] && S.prog[n].stars) || 0)); return {score: m >= 2 ? 88 : 60, hint: "Fais 10/10 sur n’importe quel niveau"}; }
   if (id === "serie10") return {score: 45, hint: "Enchaîne 10 bonnes réponses d’affilée"};
   if (id === "eclair") return {score: 40, hint: "Réussis un niveau en moins de 5 s par question"};
   return {score: 30, hint: ""};

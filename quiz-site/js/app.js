@@ -3,11 +3,17 @@ const LEVELS = [
   {n:2, t:"Composites, plans de travail, résine", d:"Alu, PVC, aggloméré, solid surface", layers:["#C9BEB7","#5F9595","#C9BEB7","#E5AB85","#C9BEB7"], badge:"as_compo"},
   {n:3, t:"Panneaux et placages bois", d:"Essences fines, placages", layers:["#A8744F","#E5AB85","#D9B48A","#E5AB85","#A8744F"], badge:"fine_lame"},
   {n:4, t:"Bois massifs", d:"Abouté, non abouté, 3 plis", layers:["#D9B48A","#B98A5E","#D9B48A","#B98A5E","#D9B48A"], badge:"main_verte"},
-  {n:5, t:"Défi final", d:"Les 12 familles mélangées", layers:["#FCD415","#F0A23B","#E5632E","#DE1729","#C77660"], badge:"expert"},
-  {n:6, t:"Le bon conseil", d:"Mises en situation client", layers:["#FCD415","#1D1D1B","#FCD415","#1D1D1B","#FCD415"], badge:"conseiller", bonus:true}
+  {n:5, t:"Contreplaqués et lattés", d:"Plis croisés, âme en lattes", layers:["#E5C59A","#A8744F","#E5C59A","#A8744F","#E5C59A"], badge:"pli_parfait"},
+  {n:6, t:"Particules et fibres", d:"Aggloméré, MDF, HDF", layers:["#C9A46B","#D9B48A","#B98A5E","#D9B48A","#C9A46B"], badge:"fin_fibre"},
+  {n:7, t:"Contreventement et portes", d:"OSB, MFP, Vapourblock, porte isolante", layers:["#D9A400","#B98A5E","#5F9595","#B98A5E","#D9A400"], badge:"contrevent"},
+  {n:8, t:"Défi final", d:"Les 20 fiches mélangées", layers:["#FCD415","#F0A23B","#E5632E","#DE1729","#C77660"], badge:"expert"},
+  {n:9, t:"Le bon conseil", d:"Mises en situation client", layers:["#FCD415","#1D1D1B","#FCD415","#1D1D1B","#FCD415"], badge:"conseiller", bonus:true},
+  {n:10, t:"Pour les experts", d:"Normes, marquages, émissions, feu", layers:["#1D1D1B","#DE1729","#1D1D1B","#FCD415","#1D1D1B"], badge:"maitre", expert:true}
 ];
-const PER = {1:10,2:10,3:10,4:10,5:10,6:8};
-const TIME = n => n===6 ? 35000 : 25000;
+/* Les niveaux 1 à 8 donnent le certificat ; le 9 est le bonus ; le 10 (experts) donne le grade Maître panneautier */
+const NIV_CERT = [1,2,3,4,5,6,7,8], NIV_BONUS = 9, NIV_EXPERT = 10;
+const PER = {1:10,2:10,3:10,4:10,5:10,6:10,7:10,8:10,9:8,10:10};
+const TIME = n => n===NIV_BONUS ? 35000 : n===NIV_EXPERT ? 30000 : 25000;
 const AGENCES = ["Bouney","Beaumartin","Batibois","DockBois","Autre"];
 
 const BADGES = {
@@ -16,11 +22,15 @@ const BADGES = {
   fine_lame:{i:"🪵", t:"Fine lame du placage", d:"Niveau 3 sans faute"},
   main_verte:{i:"🌳", t:"Main verte du massif", d:"Niveau 4 sans faute"},
   expert:{i:"🏆", t:"Expert agencement", d:"Défi final sans faute"},
+  pli_parfait:{i:"📐", t:"Pli parfait", d:"Niveau 5 sans faute"},
+  fin_fibre:{i:"🧱", t:"Fin de fibre", d:"Niveau 6 sans faute"},
+  contrevent:{i:"🏠", t:"Bien contreventé", d:"Niveau 7 sans faute"},
   conseiller:{i:"🤝", t:"Le bon conseiller", d:"Le bon conseil sans faute"},
+  maitre:{i:"🪚", t:"Maître panneautier", d:"Module Experts sans faute"},
   eclair:{i:"⚡", t:"Éclair", d:"Niveau réussi en moins de 5 s par question"},
   serie10:{i:"🔥", t:"Série de 10", d:"10 bonnes réponses d’affilée"},
   sansfaute:{i:"⭐", t:"Sans faute", d:"3 étoiles sur un niveau"},
-  diplome:{i:"🎓", t:"Diplômé", d:"Les 5 niveaux réussis"}
+  diplome:{i:"🎓", t:"Diplômé", d:"Les 8 niveaux réussis"}
 };
 
 /* ---------- Sauvegarde locale ---------- */
@@ -30,6 +40,9 @@ let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch(e) {}
 // Le mode clair est le réglage de base. « Auto » (suivre l’appareil) ne reste que si le joueur l’a choisi lui-même.
 if (!S.theme && !S.themeAuto) S.theme = "light";
+// Parcours allongé (déc. 2026) : 8 niveaux. L’ancien défi final (5) est à repasser, l’ancien bonus (6) devient le 9.
+function progV2(o){ const n = {}; [1,2,3,4].forEach(k => { if (o && o[k]) n[k] = o[k]; }); if (o && o[6]) n[9] = o[6]; return n; }
+if (S.v !== 2) { S.prog = progV2(S.prog); S.certDate = ""; S.v = 2; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 function applyTheme(){ if (S.theme) document.documentElement.setAttribute("data-theme", S.theme); else document.documentElement.removeAttribute("data-theme"); }
 applyTheme();
@@ -37,14 +50,17 @@ applyTheme();
 const $app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = arr => { const a = arr.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-const unlocked = n => n === 1 || n === 6 || (S.prog[n-1] && S.prog[n-1].stars > 0);
+const certified = () => NIV_CERT.every(n => S.prog[n] && S.prog[n].stars > 0);
+const maitre = () => !!(S.prog[NIV_EXPERT] && S.prog[NIV_EXPERT].stars > 0);
+const unlocked = n => n === 1 || n === NIV_BONUS || (n === NIV_EXPERT ? certified() : !!(S.prog[n-1] && S.prog[n-1].stars > 0));
+// Le défi final mélange toutes les fiches : il pioche dans les niveaux 1 à 7 et dans ses propres questions
+const poolNiveau = n => n === 8 ? Q.filter(q => !q.fam && q.l >= 1 && q.l <= 8) : Q.filter(q => q.l === n);
 const totalPts = () => Object.values(S.prog).reduce((s,p)=>s+(p.best||0),0);
 const totalStars = () => Object.values(S.prog).reduce((s,p)=>s+(p.stars||0),0);
-const certified = () => [1,2,3,4,5].every(n => S.prog[n] && S.prog[n].stars > 0);
 const fmt = n => Number(n||0).toLocaleString("fr-FR");
 
 const starSVG = on => `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${on?'#FCD415':'var(--surface2)'}" stroke="${on?'#D9B400':'var(--line)'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
-const tile = lv => `<span class="tile">${lv.layers.map(c=>`<i style="background:${c}"></i>`).join("")}<b>${lv.bonus?"★":lv.n}</b></span>`;
+const tile = lv => `<span class="tile">${lv.layers.map(c=>`<i style="background:${c}"></i>`).join("")}<b>${lv.bonus?"★":lv.expert?"◆":lv.n}</b></span>`;
 
 /* ---------- Comptes et classement (Supabase) ---------- */
 const SB_URL = "https://yudbpqktalngxjddgwlc.supabase.co";
@@ -76,13 +92,15 @@ function initSB(){
 function refreshStatic(){ if (CUR === home || CUR === profile || CUR === leaderboard) CUR(); }
 
 function mergeRemote(r){
-  Object.entries(r.prog || {}).forEach(([k,p]) => {
+  // Une progression enregistrée avant le parcours à 8 niveaux est convertie ; son ancien certificat ne compte plus
+  const ancien = !r.prog2;
+  Object.entries(r.prog2 || progV2(r.prog)).forEach(([k,p]) => {
     const m = S.prog[k] || {best:0, stars:0};
     S.prog[k] = {best: Math.max(m.best||0, p.best||0), stars: Math.max(m.stars||0, p.stars||0)};
   });
   (r.badges || []).forEach(b => { if (BADGES[b] && !S.badges.includes(b)) S.badges.push(b); });
   Object.entries(r.fam || {}).forEach(([k,f]) => { if (FAM[k] && (!S.fam[k] || (f.n||0) > (S.fam[k].n||0))) S.fam[k] = f; });
-  if (r.certDate && (!S.certDate || r.certDate < S.certDate)) S.certDate = r.certDate;
+  if (!ancien && r.certDate && (!S.certDate || r.certDate < S.certDate)) S.certDate = r.certDate;
 }
 async function syncFromRemote(){
   if (!sb || !ME) return;
@@ -109,9 +127,9 @@ async function pushScore(force){
     nom: (S.nom || "").slice(0,40),
     agence: AGENCES.includes(S.agence) ? S.agence : "",
     total: Math.min(totalPts(), 999999),
-    etoiles: Math.min(totalStars(), 18),
+    etoiles: Math.min(totalStars(), 30),
     certifie: certified(),
-    progression: {prog:S.prog, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null, jour:S.jour || null},
+    progression: {prog2:S.prog, prog:{1:S.prog[1],2:S.prog[2],3:S.prog[3],4:S.prog[4],6:S.prog[9]}, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null, jour:S.jour || null},
     maj: new Date().toISOString()
   };
   const sig = JSON.stringify([row.prenom, row.nom, row.agence, row.progression]);
@@ -182,7 +200,7 @@ function home(){
       <img class="logo" src="${IMG.logo}" alt="B comme bois">
       ${S.name ? `<button class="icon-btn" id="toProfile" aria-label="Mes trophées">🏆</button>` : ""}
     </div>
-    <div class="hero"><img src="${IMG.hero}" alt=""><span class="badge-q">${Q.length} questions · 6 niveaux</span></div>
+    <div class="hero"><img src="${IMG.hero}" alt=""><span class="badge-q">${Q.length} questions · 8 niveaux</span></div>
     <div>
       <h1 class="title">Quiz panneaux d’agencement</h1>
       <p class="sub">Mélaminé, compact, solid surface, massif… Choisis toujours le bon panneau.</p>
@@ -298,7 +316,7 @@ function map(mode){
 let G = null, T = null;
 
 function start(n, mode, custom){
-  const pool = custom || shuffle(Q.filter(q=>q.l===n)).slice(0, PER[n]);
+  const pool = custom || shuffle(poolNiveau(n)).slice(0, PER[n]);
   G = {n, mode, qs: custom ? shuffle(custom) : pool, i:0, score:0, streak:0, maxStreak:0, ok:0, times:[], wrong:[]};
   question();
 }
@@ -320,7 +338,7 @@ function question(){
   </div>
   <div class="progress"><span style="width:${(G.i/G.qs.length)*100}%"></span></div>
   ${jeu ? `<div class="timer" id="timer"><span id="tbar"></span></div>` : `<div style="height:16px"></div>`}
-  <div class="qcount"><span>Question ${G.i+1} sur ${G.qs.length}${G.n===6?" · Le bon conseil":""}</span>${typeof pastilleFam === "function" ? pastilleFam(q) : ""}</div>
+  <div class="qcount"><span>Question ${G.i+1} sur ${G.qs.length}${G.n===NIV_BONUS?" · Le bon conseil":G.n===NIV_EXPERT?" · Pour les experts":""}</span>${typeof pastilleFam === "function" ? pastilleFam(q) : ""}</div>
   ${q.img ? `<div class="qimg"><img src="${IMG[q.img]}" alt=""></div>` : ""}
   <h2 class="prompt">${esc(q.q)}</h2>
   <div class="answers">
@@ -407,13 +425,13 @@ function end(){
     p.best = Math.max(p.best, G.score); p.stars = Math.max(p.stars, stars);
     S.prog[G.n] = p;
     const give = id => { if (!S.badges.includes(id)) { S.badges.push(id); newB.push(id); } };
-    if (pct === 1) { give(lv.badge); give("sansfaute"); }
+    if (pct === 1) { if (lv.badge) give(lv.badge); give("sansfaute"); }
     if (passed && G.times.reduce((a,b)=>a+b,0)/G.times.length < 5) give("eclair");
     if (G.maxStreak >= 10) give("serie10");
     if (!was && certified()) { justCert = true; S.certDate = new Date().toISOString(); give("diplome"); }
     save(); pushScore();
   }
-  const nextOpen = jeu && passed && G.n < 5;
+  const nextOpen = jeu && passed && G.n < 8;
   const errs = G.wrong.length;
   const back = G.mode==="revision" ? "revision" : "jeu";
   const head = G.mode==="erreurs" ? (errs ? "Encore un effort" : "Erreurs corrigées !")
@@ -521,7 +539,7 @@ function fiches(from){
     <button class="icon-btn" id="back" aria-label="Retour">←</button>
     <h2>Fiches panneaux</h2>
   </div>
-  <p class="small" style="margin:-6px 0 14px">Les 12 familles de la présentation. Touche une fiche pour réviser.</p>
+  <p class="small" style="margin:-6px 0 14px">Les 20 fiches de l’Agencement. Touche une fiche pour réviser.</p>
   <div class="fgrid">
     ${Object.keys(FAM).map(f=>`<button class="fcard" data-f="${f}"><span class="fi"><img src="${IMG[FICHES[f].img]}" alt=""></span><b>${FAM[f]}</b><small>${FICHES[f].aspect}</small></button>`).join("")}
   </div>`;
@@ -534,7 +552,7 @@ function fiches(from){
 function profile(){
   stopTimer(); onLB = null; CUR = profile;
   const fams = Object.keys(FAM).filter(f=>S.fam[f]);
-  const done = [1,2,3,4,5].filter(n=>S.prog[n]&&S.prog[n].stars>0).length;
+  const done = NIV_CERT.filter(n=>S.prog[n]&&S.prog[n].stars>0).length;
   $app.innerHTML = `
   <div class="topbar">
     <button class="icon-btn" id="back" aria-label="Retour">←</button>
@@ -544,10 +562,10 @@ function profile(){
   <div class="card certcard">
     <h3>🎓 Certificat Expert panneaux d’agencement</h3>
     ${certified() ? `<button class="btn btn-jaune" id="cert">Voir mon certificat</button>`
-      : `<p class="small" style="margin:0 0 8px">Réussis les 5 niveaux pour le débloquer : ${done}/5.</p><div class="bar" style="max-width:none"><span style="width:${done*20}%;background:#FCD415"></span></div>`}
+      : `<p class="small" style="margin:0 0 8px">Réussis les 8 niveaux pour le débloquer : ${done}/8.</p><div class="bar" style="max-width:none"><span style="width:${done*12.5}%;background:#FCD415"></span></div>`}
   </div>
   <div class="card"><h3>Meilleurs scores</h3>
-    ${LEVELS.map(lv=>{const p=S.prog[lv.n]||{};return `<div class="row"><span>${lv.bonus?"★":lv.n+"."} ${lv.t}</span><span class="stars">${[1,2,3].map(i=>starSVG(i<=(p.stars||0))).join("")}</span><b style="min-width:62px;text-align:right">${fmt(p.best)}</b></div>`}).join("")}
+    ${LEVELS.map(lv=>{const p=S.prog[lv.n]||{};return `<div class="row"><span>${lv.bonus?"★":lv.expert?"◆":lv.n+"."} ${lv.t}</span><span class="stars">${[1,2,3].map(i=>starSVG(i<=(p.stars||0))).join("")}</span><b style="min-width:62px;text-align:right">${fmt(p.best)}</b></div>`}).join("")}
   </div>
   <div class="card"><h3>Badges (${S.badges.length}/${Object.keys(BADGES).length})</h3>
     <div class="badges">${Object.entries(BADGES).map(([id,b])=>`<div class="bdg${S.badges.includes(id)?"":" off"}"><span class="ico">${b.i}</span><span><b>${b.t}</b><small>${b.d}</small></span></div>`).join("")}</div>
@@ -594,7 +612,7 @@ function certificate(){
   if (!certified()) { profile(); return; }
   if (!S.certDate) { S.certDate = new Date().toISOString(); save(); }
   const d = new Date(S.certDate).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
-  const st = [1,2,3,4,5].reduce((s,n)=>s+(S.prog[n].stars||0),0);
+  const st = NIV_CERT.reduce((s,n)=>s+(S.prog[n].stars||0),0);
   $app.innerHTML = `
   <div class="topbar">
     <button class="icon-btn" id="back" aria-label="Retour">←</button>
@@ -603,13 +621,13 @@ function certificate(){
   <div class="cert">
     <img src="${IMG.logo}" alt="B comme bois">
     <div class="k">Certificat</div>
-    <h2>Expert panneaux<br>d’agencement</h2>
+    <h2>${maitre() ? "Maître<br>panneautier" : "Expert panneaux<br>d’agencement"}</h2>
     <p>décerné à</p>
     <div class="who">${esc([S.name, S.nom].filter(Boolean).join(" ") || "Expert anonyme")}</div>
     ${S.agence && S.agence!=="Autre" ? `<p><b>${esc(S.agence)}</b></p>` : ""}
     <div class="cstars">${Array.from({length:15},(_,i)=>`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<st?'#FCD415':'#E6D9CE'}"/></svg>`).join("")}</div>
-    <p>${st}/15 étoiles · ${fmt(totalPts())} points</p>
-    <p>Les 12 familles de panneaux maîtrisées le ${d}</p>
+    <p>${st}/24 étoiles · ${fmt(totalPts())} points</p>
+    <p>Les 20 familles de panneaux maîtrisées le ${d}</p>
   </div>
   <p class="small" style="text-align:center">Fais une capture d’écran pour le garder ou le partager.</p>`;
   document.getElementById("back").onclick = profile;

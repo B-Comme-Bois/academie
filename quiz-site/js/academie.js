@@ -43,8 +43,8 @@ const ACAD = {inMod:false};
 })();
 
 function agencementProgress(){
-  const done = [1,2,3,4,5].filter(n => S.prog[n] && S.prog[n].stars > 0).length;
-  const stars = [1,2,3,4,5,6].reduce((s,n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
+  const done = NIV_CERT.filter(n => S.prog[n] && S.prog[n].stars > 0).length;
+  const stars = LEVELS.map(l => l.n).reduce((s,n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
   return {done, stars};
 }
 
@@ -54,7 +54,7 @@ function famCard(f){
     return `<button class="fam big" data-fam="${f.id}" style="--fc:${f.c}">
       <span class="fico" aria-hidden="true">${f.ico}</span>
       <span style="flex:1;min-width:0;width:100%"><h3>${f.nom}</h3><span class="sf" style="display:block">${f.sf.join(" · ")}</span>
-        <span class="fstate"><span class="fbar"><span style="width:${p.done*20}%"></span></span>${p.done}/5 niveaux · ${p.stars} ★${certified() ? ` <span class="cert">🎓 Certifié</span>` : ""}<span class="go-mod">${p.done ? "Continuer" : "Commencer"} →</span></span></span>
+        <span class="fstate"><span class="fbar"><span style="width:${p.done*12.5}%"></span></span>${p.done}/8 niveaux · ${p.stars} ★${certified() ? ` <span class="cert">🎓 Certifié</span>` : ""}<span class="go-mod">${p.done ? "Continuer" : "Commencer"} →</span></span></span>
     </button>`;
   }
   return `<button class="fam soon" data-fam="${f.id}" style="--fc:${f.c}">
@@ -137,7 +137,7 @@ const FICHES_SF = {
     ["Panneaux bois massifs", ["about","nonabout","troisplis"]],
     ["Plans de travail", ["ptagglo","solid"]],
     ["Panneaux déco", []],
-    ["Panneaux bruts et techniques", ["composite"]]
+    ["Panneaux bruts et techniques", ["composite","cp","latte","part","fibres","osb","mfp","vapour","porte"]]
   ]
 };
 let FICHE_FAM = "agencement";

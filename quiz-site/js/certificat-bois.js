@@ -66,13 +66,13 @@ imageCertificat = async function(){
   const clair = (t, font, y) => { x.font = font; x.textAlign = "center"; x.fillStyle = "#F3D9B5"; x.fillText(t, W / 2, y); };
   clair("comme Bravo !", `52px ${M}`, 320);
   brule("C E R T I F I C A T", J("800 34px"), 375);
-  brule("Expert panneaux d’agencement", `92px ${M}`, 470);
+  brule(maitre() ? "Maître panneautier" : "Expert panneaux d’agencement", `92px ${M}`, 470);
   clair("gravé au nom de", J("500 30px"), 535);
   brule([S.name, S.nom].filter(Boolean).join(" ") || "Expert", `112px ${M}`, 650);
-  const st = [1, 2, 3, 4, 5].reduce((s, n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
+  const st = NIV_CERT.reduce((s, n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
   const d = new Date(S.certDate || Date.now()).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
   const ag = S.agence && S.agence !== "Autre" ? S.agence + " · " : "";
-  clair(`${ag}${st}/15 étoiles · ${fmt(totalPts())} points`, J("700 34px"), 730);
+  clair(`${ag}${st}/24 étoiles · ${fmt(totalPts())} points`, J("700 34px"), 730);
   for (let i = 0; i < 15; i++) { x.font = "44px Arial"; x.textAlign = "center"; x.fillStyle = i < st ? "#FDD400" : "rgba(243,217,181,0.3)"; x.fillText("★", W / 2 - 7 * 50 + i * 50, 810); }
   clair(`Le ${d}`, J("500 28px"), 880);
   clair("L’académie B comme bois", J("800 28px"), 960);

@@ -34,8 +34,8 @@ window.end = function(){
   if (vc) {
     const nr = niveauxReussis();
     vc.outerHTML = `<div class="fin-cert">${certified()
-      ? `<span class="l">Certificat Expert agencement obtenu !${ICO_CHAPEAU}</span><button class="btn btn-sec" id="finCert">Voir mon certificat</button>`
-      : `<span class="l">${nr}/5 vers ton certificat${ICO_CHAPEAU}</span><span class="cases" role="img" aria-label="${nr} niveaux réussis sur 5">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= nr ? "ok" : ""}"></span>`).join("")}</span>`}</div>`;
+      ? `<span class="l">${maitre() ? "Maître panneautier, chapeau !" : "Certificat Expert agencement obtenu !"}${ICO_CHAPEAU}</span><button class="btn btn-sec" id="finCert">Voir mon certificat</button>`
+      : `<span class="l">${nr}/8 vers ton certificat${ICO_CHAPEAU}</span><span class="cases" role="img" aria-label="${nr} niveaux réussis sur 8">${NIV_CERT.map(i => `<span class="${i <= nr ? "ok" : ""}"></span>`).join("")}</span>`}</div>`;
     const fc = document.getElementById("finCert"); if (fc) fc.onclick = () => certificate();
   }
   // 3. Les badges regroupés sur une ligne, dépliables

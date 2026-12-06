@@ -82,7 +82,7 @@ with sync_playwright() as p:
     ok("reprise avec les mêmes questions", ev("G.qs.map(qid).join()")==ids and ev("G.entrainement")==False)
     ev("S.serie.last=jourISO(); save(); academie()"); w(200)
     # pastille de famille et questions Bois massif (réflexe commercial)
-    ok("bois massif : 12 questions, hors des niveaux", ev("Q.filter(q=>q.fam==='bois-massif').length")==12 and ev("Q.filter(q=>q.fam==='bois-massif'&&q.l>=1).length")==0)
+    ok("bois massif : 11 questions, hors des niveaux", ev("Q.filter(q=>q.fam==='bois-massif').length")==11 and ev("Q.filter(q=>q.fam==='bois-massif'&&q.l>=1).length")==0)
     ev("start(1,'jeu')"); w(300)
     ok("pastille Agencement sur une question", ev("document.querySelector('.qcount .pastille-fam')?.textContent")=="Agencement", ev("document.querySelector('.qcount')?.textContent"))
     ev("start(1,'erreurs',Q.filter(q=>q.fam==='bois-massif').slice(0,2))"); w(300)

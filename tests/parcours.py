@@ -55,6 +55,7 @@ with sync_playwright() as p:
     w(400); ok("fin de niveau 3 actions", ev("!!document.querySelector('.end .end-row') && !!document.querySelector('.end .end-links')"))
     ok("niveau 2 débloqué", ev("unlocked(2)"))
     w(2700); ok("Bosco champagne sans faute", ev("!!document.querySelector('.fin-bosco')"))
+    ok("fin de niveau : boutons secondaires aussi larges que le principal", ev("(()=>{const r=document.querySelector('.end .end-row'),p=document.querySelector('.end .stack > .btn');return !r||!p||Math.abs(r.getBoundingClientRect().width-p.getBoundingClientRect().width)<3})()"))
     pg.screenshot(path=f'captures/{tag}_2.png')
     # niveau 2 avec erreurs puis revue
     ev("start(2,'jeu')")

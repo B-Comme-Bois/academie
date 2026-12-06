@@ -103,6 +103,13 @@ with sync_playwright() as p:
     ok("bois massif : pas de bouton fiche, signalement possible", ev("!document.getElementById('fiche') && !!document.getElementById('report')"))
     ok("défi : questions datées exclues avant leur semaine", ev("(()=>{const q={l:0,f:'reflexe',fam:'bois-massif',des:'2999-01-01',q:'test',a:['a','b','c'],x:''};const a=defiQuestions().map(x=>x.q).join();Q.push(q);const b=defiQuestions().map(x=>x.q).join();Q.pop();return a===b})()"))
     ev("academie()"); w(200)
+    # dernière version : rechargement automatique seulement depuis un écran calme
+    ev("academie()"); w(200)
+    ok("version : empreinte des fichiers relevée", ev("(async()=>{VERSION.base=null; await versionVerifier(true); return typeof VERSION.base==='string' && VERSION.base.length>10})()"))
+    ok("version inchangée : pas de rechargement", ev("(async()=>{window.__rech=0; VERSION.recharger=()=>{window.__rech++}; await versionVerifier(true); return window.__rech===0 && !VERSION.enAttente})()"))
+    ok("nouvelle version en pleine partie : on attend", ev("(async()=>{start(1,'jeu'); VERSION.base='ancienne'; await versionVerifier(true); return window.__rech===0 && VERSION.enAttente===true})()"))
+    ok("retour à l'accueil : l'app se recharge", ev("(async()=>{stopTimer(); academie(); await versionVerifier(false); return window.__rech===1})()"))
+    ev("VERSION.enAttente=false; VERSION.base=null; VERSION.recharger=()=>{}"); w(100)
     # les rôles survivent au rafraîchissement de la session
     ev("()=>{ME.anim=true; __cb('TOKEN_REFRESHED',{user:{id:'me',email:'robin@bouney.fr'}})}"); w(300)
     ok("animateur conservé après rafraîchissement de session", ev("ME.anim===true"))

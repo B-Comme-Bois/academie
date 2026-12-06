@@ -4,7 +4,7 @@
    - Fichiers du site : réseau d’abord (pour avoir les mises à jour), copie en mémoire si le réseau manque ou traîne.
    - Bibliothèque Supabase et polices : copie en mémoire d’abord (elles ne changent pas).
    - La base de données (Supabase) n’est jamais mise en cache : les envois hors ligne sont gérés par horsligne.js. */
-const CACHE = "academie-bcb-v4";
+const CACHE = "academie-bcb-v5";
 const EXTERNES = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 async function listeDuSite(){
@@ -40,13 +40,15 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
 
-/* Réseau d’abord, mais pas plus de 4 secondes : au-delà, la copie en mémoire prend le relais */
+/* Réseau d’abord, mais pas plus de 4 secondes : au-delà, la copie en mémoire prend le relais.
+   Le navigateur doit revérifier chaque fichier auprès du site (« no-cache ») : sans cela, il peut resservir pendant
+   un moment ses propres copies, et l’app reste sur une ancienne version. */
 function reseauDAbord(req){
   return new Promise(resolve => {
     let fini = false;
     const secours = () => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match(new URL("./index.html", self.location).href));
     const minuteur = setTimeout(() => { secours().then(r => { if (r && !fini) { fini = true; resolve(r); } }); }, 4000);
-    fetch(req).then(res => {
+    fetch(req, {cache: "no-cache"}).then(res => {
       if (res.ok) { const copie = res.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
       if (!fini) { fini = true; clearTimeout(minuteur); resolve(res); }
     }).catch(() => { clearTimeout(minuteur); secours().then(r => { if (!fini) { fini = true; resolve(r || Response.error()); } }); });

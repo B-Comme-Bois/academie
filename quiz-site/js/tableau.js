@@ -100,7 +100,7 @@ admVue = function(){
     </div>
     <div class="tb-carte"><h3>Les questions les plus ratées <small>à expliquer en réunion</small></h3>
       ${(D.ratees || []).length ? `<div class="scroll-x"><table class="tb-table"><thead><tr><th>Question</th><th>Réussite</th><th></th></tr></thead><tbody>
-      ${D.ratees.map(q => `<tr><td>${esc(q.question)}<br><small style="color:var(--muted)">${esc(FAM[q.famille] || q.famille || "")} · ${q.total} réponses</small></td>
+      ${D.ratees.map(q => `<tr><td>${esc(q.question)}<br><small style="color:var(--muted)">${esc(nomFam(q.famille))} · ${q.total} réponses</small></td>
         <td><span class="tb-pill" style="background:${q.taux < 40 ? "#FBE3E4" : "#FDEBD3"};color:${q.taux < 40 ? "#B3121F" : "#9A5B00"}">${q.taux} %</span></td>
         <td>${FICHES[q.famille] ? `<button class="tb-btn" data-tbfiche="${esc(q.famille)}">Voir la fiche</button>` : ""}</td></tr>`).join("")}
       </tbody></table></div>` : `<p class="tb-vide">Pas encore assez de réponses (il en faut au moins 3 par question).</p>`}
@@ -145,7 +145,7 @@ function tbExport(){
   L.push([]); L.push(["Agence", "Joueurs actifs", "Comptes", "Points moyens", "Certifiés"]);
   (D.agences || []).forEach(a => L.push([a.agence, a.actifs, a.comptes, a.pts, a.certifies]));
   L.push([]); L.push(["Question la plus ratée", "Famille", "Réponses", "Réussite (%)"]);
-  (D.ratees || []).forEach(q => L.push([q.question, FAM[q.famille] || q.famille, q.total, q.taux]));
+  (D.ratees || []).forEach(q => L.push([q.question, nomFam(q.famille), q.total, q.taux]));
   L.push([]); L.push(["Semaine", "Joueurs actifs"]);
   (D.semaines || []).forEach(s => L.push(["S" + s.s, s.n]));
   const blob = new Blob(["\ufeff" + L.map(r => r.map(cell).join(";")).join("\r\n")], {type: "text/csv;charset=utf-8"});

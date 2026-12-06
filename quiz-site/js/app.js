@@ -312,7 +312,7 @@ function question(){
   </div>
   <div class="progress"><span style="width:${(G.i/G.qs.length)*100}%"></span></div>
   ${jeu ? `<div class="timer" id="timer"><span id="tbar"></span></div>` : `<div style="height:16px"></div>`}
-  <div class="qcount">Question ${G.i+1} sur ${G.qs.length}${G.n===6?" · Le bon conseil":""}</div>
+  <div class="qcount"><span>Question ${G.i+1} sur ${G.qs.length}${G.n===6?" · Le bon conseil":""}</span>${typeof pastilleFam === "function" ? pastilleFam(q) : ""}</div>
   ${q.img ? `<div class="qimg"><img src="${IMG[q.img]}" alt=""></div>` : ""}
   <h2 class="prompt">${esc(q.q)}</h2>
   <div class="answers">
@@ -346,7 +346,7 @@ function answer(k){
   const good = k !== null && G.opts[k].ok;
   const jeu = G.mode==="jeu";
   const q = G.qs[G.i];
-  if (G.mode !== "erreurs") { S.fam[q.f] = S.fam[q.f] || {ok:0,n:0}; S.fam[q.f].n++; if (good) S.fam[q.f].ok++; }
+  if (G.mode !== "erreurs" && FICHES[q.f]) { S.fam[q.f] = S.fam[q.f] || {ok:0,n:0}; S.fam[q.f].n++; if (good) S.fam[q.f].ok++; }
   let gain = 0;
   if (good){
     G.ok++; G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.times.push(el);
@@ -374,10 +374,10 @@ function answer(k){
     <div class="feedback ${good?"good":"bad"}">
       <h3>${title}${gain ? ` <span class="gain">+${gain}</span>` : ""}</h3>
       <p>${esc(q.x)}</p>
-      <button class="linkbtn" id="fiche">Voir la fiche ${esc(FAM[q.f])}</button> <button class="linkbtn" id="report" style="margin-left:12px">Signaler une erreur</button>
+      ${FICHES[q.f] ? `<button class="linkbtn" id="fiche">Voir la fiche ${esc(FAM[q.f])}</button> ` : ""}<button class="linkbtn" id="report"${FICHES[q.f] ? ` style="margin-left:12px"` : ""}>Signaler une erreur</button>
       <button class="btn ${good?"btn-main":"btn-jaune"}" id="next">${last ? "Voir le résultat" : "Question suivante"}</button>
     </div>`;
-  document.getElementById("fiche").onclick = () => openFiche(q.f);
+  { const bf = document.getElementById("fiche"); if (bf) bf.onclick = () => openFiche(q.f); }
   document.getElementById("report").onclick = () => reportQuestion(q);
   const nx = document.getElementById("next"); nx.focus({preventScroll:true});
   nx.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"nearest"});

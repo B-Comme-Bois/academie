@@ -66,7 +66,10 @@ function seeded(str){
   return function(){ h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 }
 function defiQuestions(){
-  const rnd = seeded("bcb-" + DEFI.key), idx = Q.map((_, i) => i);
+  // Une question ajoutée en cours de semaine n’entre dans le défi qu’à partir de sa date « des » : le défi en cours ne change pas
+  const l = new Date(); l.setDate(l.getDate() - (l.getDay() + 6) % 7);
+  const lundi = `${l.getFullYear()}-${String(l.getMonth() + 1).padStart(2, "0")}-${String(l.getDate()).padStart(2, "0")}`;
+  const rnd = seeded("bcb-" + DEFI.key), idx = Q.map((_, i) => i).filter(i => !Q[i].des || Q[i].des <= lundi);
   for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   return idx.slice(0, 10).map(i => Q[i]);
 }

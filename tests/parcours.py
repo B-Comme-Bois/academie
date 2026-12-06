@@ -118,6 +118,9 @@ with sync_playwright() as p:
     ev("(()=>{const q=G.qs.findIndex(x=>x.f==='normes'); if(q>0){G.i=q; question();} answer(G.opts.findIndex(o=>o.ok))})()"); w(150)
     ok("question de normes : pas de bouton fiche", ev("G.qs[G.i].f!=='normes' || !document.getElementById('fiche')"))
     ev("stopTimer(); S.prog[10]={best:900,stars:1}; academie()"); w(300)
+    ev("S.prog=JSON.parse(%s); [1,2,3,4].forEach(k=>S.prog[k]={best:1000,stars:2}); [5,6,7,8,10].forEach(k=>delete S.prog[k]); academie()" % repr(sauve)); w(300)
+    ok("accueil : la carte Agencement compte sur 8", ev("document.querySelector('#famAgencement svg')?.getAttribute('aria-label')")=="4 sur 8", ev("document.querySelector('#famAgencement svg')?.getAttribute('aria-label')"))
+    ev("[5,6,7,8].forEach(k=>S.prog[k]={best:1000,stars:2}); S.prog[10]={best:900,stars:1}; academie()"); w(300)
     ok("grade Maître panneautier affiché", ev("maitre()") and "Maître panneautier" in ev("document.getElementById('repCert').textContent"))
     ev("S.prog=JSON.parse(%s); save(); academie()" % repr(sauve)); w(200)
     # dernière version : rechargement automatique seulement depuis un écran calme

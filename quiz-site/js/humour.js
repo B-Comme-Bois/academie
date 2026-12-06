@@ -52,6 +52,27 @@ function toc(){
   } catch(e) {}
 }
 
+/* ---------- Le son d’une bonne réponse : « le bonus ramassé » ----------
+   Quatre notes très rapides en escalier, façon console rétro, fabriquées par le navigateur.
+   Elles montent d’un demi-ton à chaque bonne réponse d’affilée (jusqu’à 6), pour qu’on entende la série grimper. */
+let DERNIER_SON = null;
+function sonBonus(serie){
+  if (S.reg && S.reg.toc === false) return;
+  const k = Math.pow(2, Math.min(Math.max(serie || 0, 0), 6) / 12);
+  DERNIER_SON = {nom: "bonus", k};
+  try {
+    AUDIO_BOIS = AUDIO_BOIS || new (window.AudioContext || window.webkitAudioContext)();
+    const c = AUDIO_BOIS, t = c.currentTime + 0.01;
+    if (c.state === "suspended") c.resume();
+    [523, 659, 784, 1047].forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain(), d = t + i * 0.045, dur = i === 3 ? 0.18 : 0.05;
+      o.type = "square"; o.frequency.setValueAtTime(f * k, d);
+      g.gain.setValueAtTime(0.0001, d); g.gain.exponentialRampToValueAtTime(0.15, d + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, d + dur);
+      o.connect(g).connect(c.destination); o.start(d); o.stop(d + dur + 0.02);
+    });
+  } catch(e) {}
+}
+
 /* ---------- Bosco a du caractère ---------- */
 function bulleBosco(conteneur, texte, cote){
   if (!conteneur) return;
@@ -161,7 +182,7 @@ window.answer = function(k){
   _ansH(k);
   if (!avant || avant.done || !G) return;
   aJoue(); tropheesHoraires();
-  if (G.ok > avant.ok) { toc(); return; }
+  if (G.ok > avant.ok) { sonBonus((G.streak || 1) - 1); return; }
   const h = document.querySelector("#fb .feedback.bad h3");
   if (h) h.textContent = k === null ? auHasard(MOTS_TEMPS) : auHasard(MOTS_RATE);
 };
@@ -185,7 +206,7 @@ if (typeof survieRepondre === "function") {
     _svR(i);
     if (verrou) return;
     aJoue(); tropheesHoraires();
-    if (SV.n > avant) { toc(); if (SV.n >= 25) gagnerTrophee("increvable"); }
+    if (SV.n > avant) { sonBonus(SV.n - 1); if (SV.n >= 25) gagnerTrophee("increvable"); }
   };
   const _svF = survieFin;
   survieFin = async function(q, rep){
@@ -231,8 +252,8 @@ reglages = function(){
   _regH();
   const secs = $app.querySelectorAll(".set-sec"); if (!secs.length || document.getElementById("sToc")) return;
   secs[0].insertAdjacentHTML("afterend", `<section class="set-sec"><h3>🔊 Son</h3>
-    <label class="set-row" style="cursor:pointer"><span>Petit « toc » sur le bois<br><small style="color:var(--muted)">À chaque bonne réponse</small></span>
+    <label class="set-row" style="cursor:pointer"><span>Son des bonnes réponses<br><small style="color:var(--muted)">Quatre petites notes, qui montent quand tu enchaînes</small></span>
     <input type="checkbox" id="sToc" style="width:22px;height:22px;flex:none"></label></section>`);
   const cb = document.getElementById("sToc"); cb.checked = !(S.reg && S.reg.toc === false);
-  cb.onchange = () => { S.reg = S.reg || {}; S.reg.toc = cb.checked; save(); if (cb.checked) toc(); };
+  cb.onchange = () => { S.reg = S.reg || {}; S.reg.toc = cb.checked; save(); if (cb.checked) sonBonus(0); };
 };

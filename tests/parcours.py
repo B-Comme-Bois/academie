@@ -123,6 +123,18 @@ with sync_playwright() as p:
     ev("[5,6,7,8].forEach(k=>S.prog[k]={best:1000,stars:2}); S.prog[10]={best:900,stars:1}; academie()"); w(300)
     ok("grade Maître panneautier affiché", ev("maitre()") and "Maître panneautier" in ev("document.getElementById('repCert').textContent"))
     ev("S.prog=JSON.parse(%s); save(); academie()" % repr(sauve)); w(200)
+    # son des bonnes réponses : le bonus ramassé, qui monte avec la série
+    ev("S.reg=S.reg||{}; S.reg.toc=true; ACAD.inMod=true; start(1,'jeu')"); w(200)
+    ev("DERNIER_SON=null; answer(G.opts.findIndex(o=>o.ok))"); w(60)
+    k1=ev("DERNIER_SON && DERNIER_SON.k"); pg.click('#next'); w(60)
+    ev("answer(G.opts.findIndex(o=>o.ok))"); w(60)
+    k2=ev("DERNIER_SON && DERNIER_SON.k"); pg.click('#next'); w(60)
+    ok("bonne réponse : le son joue et monte avec la série", k1==1 and k2 and k2>1, str([k1,k2]))
+    ev("DERNIER_SON=null; answer(G.opts.findIndex(o=>!o.ok))"); w(60)
+    ok("mauvaise réponse : pas de son de réussite", ev("DERNIER_SON===null")); pg.click('#next'); w(60)
+    ev("S.reg.toc=false; DERNIER_SON=null; answer(G.opts.findIndex(o=>o.ok))"); w(60)
+    ok("son coupé dans les réglages : silence", ev("DERNIER_SON===null"))
+    ev("S.reg.toc=true; save(); stopTimer(); academie()"); w(200)
     # dernière version : rechargement automatique seulement depuis un écran calme
     ev("academie()"); w(200)
     ok("version : empreinte des fichiers relevée", ev("(async()=>{VERSION.base=null; await versionVerifier(true); return typeof VERSION.base==='string' && VERSION.base.length>10})()"))

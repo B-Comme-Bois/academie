@@ -57,6 +57,8 @@ const ECRAN_LARGE = window.matchMedia("(min-width: 1100px)");
     .ecran-fin .end > .fin-bosco img{height:94%}
     .ecran-fin .end .stat,.ecran-fin .end .big-stars{justify-content:flex-start}
     .ecran-fin .end .stack{align-items:flex-start}
+    .ecran-fin .end .stack .end-row{width:100%;align-self:stretch;gap:14px}
+    .ecran-fin .end .stack .end-row .btn{min-height:56px;font-size:17px;padding:10px 18px;white-space:nowrap}
 
     /* Ouverture : le grand bandeau à gauche, les atouts et les boutons à droite (maquette « Ordinateur · Ouverture ») */
     html body .ecran-ouverture .ouv{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:56px;row-gap:14px;margin:0;padding:0;min-height:calc(100vh - 80px)}

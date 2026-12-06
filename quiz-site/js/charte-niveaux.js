@@ -33,9 +33,9 @@ const ICO_CADENAS = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"
 const ICO_ETOILE = `<svg width="30" height="30" viewBox="0 0 24 24" fill="#FDD400" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>`;
 
 function cheminNiveaux(){
-  const X = [42, 22, 44, 22, 44, 20], PAS = 112, Y0 = 46;
+  const X = [42, 22, 44, 22, 44, 22, 44, 22, 44, 20], PAS = 112, Y0 = 46;
   let y = Y0 - PAS, apresIci = false;
-  const ici = [1, 2, 3, 4, 5].find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
+  const ici = NIV_CERT.find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
   const pts = [], noeuds = [];
   LEVELS.forEach((lv, i) => {
     y += PAS + (apresIci ? 40 : 0); apresIci = false;
@@ -44,6 +44,7 @@ function cheminNiveaux(){
     pts.push(`${x},${y}`);
     let cls = lv.bonus ? "bonus" : "", contenu = "", etiq = "";
     if (lv.bonus) { cls += fait ? " fait" : ""; contenu = ICO_ETOILE; etiq = `<b>Bonus · ${esc(lv.t)}</b><small>8 cas clients · 4 min</small>${fait ? etoiles : ""}`; }
+    else if (lv.expert) { cls = "bonus expert" + (fait ? " fait" : "") + (ouvert ? "" : " ferme"); contenu = ouvert ? "◆" : ICO_CADENAS; etiq = `<b>${esc(lv.t)}</b><small>${fait ? "Tu es Maître panneautier" : ouvert ? "10 questions pour devenir Maître panneautier" : "Obtiens d’abord ton certificat"}</small>${fait ? etoiles : ""}`; }
     else if (fait) { cls = "fait"; contenu = ICO_OK; etiq = `<b>${lv.n} · ${esc(lv.t)}</b>${etoiles}`; }
     else if (lv.n === ici) { apresIci = true; cls = "ici"; contenu = lv.n; etiq = `<div class="ch-bulle"><span class="hand">C’est ici !</span><b style="display:block;margin-top:4px">${esc(lv.t)}</b><small>10 questions · 3 min</small></div>`; }
     else { cls = "ferme"; contenu = ICO_CADENAS; etiq = `<b>${lv.n} · ${esc(lv.t)}</b><small>Réussis d’abord le niveau ${lv.n - 1}</small>`; }
@@ -62,11 +63,11 @@ window.map = function(mode){
   _mapCN(mode);
   if (mode !== "jeu") return;
   const carte = $app.querySelector(".map"); if (!carte) return;
-  const nr = niveauxReussis(), reste = 5 - nr;
+  const nr = niveauxReussis(), reste = 8 - nr;
   carte.outerHTML = `
-  <div class="ch-banniere">${anneau(nr, 5, "#1D1D1B")}<span><b>${certified() ? "Certificat obtenu, bravo !" : "Ton chemin vers le certificat"}</b><span>${certified() ? "Rejoue pour décrocher toutes les étoiles" : `Encore ${reste} niveau${reste > 1 ? "x" : ""} pour devenir Expert agencement`}</span></span></div>
+  <div class="ch-banniere">${anneau(nr, 8, "#1D1D1B")}<span><b>${maitre() ? "Maître panneautier !" : certified() ? "Certificat obtenu, bravo !" : "Ton chemin vers le certificat"}</b><span>${maitre() ? "Tu as le grade le plus élevé de l’Agencement" : certified() ? "Il reste le module Pour les experts" : `Encore ${reste} niveau${reste > 1 ? "x" : ""} pour devenir Expert agencement`}</span></span></div>
   ${cheminNiveaux()}
-  <div class="ch-bosco"><span class="bulle">${certified() ? "Tu es Expert agencement, chapeau !" : reste === 5 ? "Allez, on commence par le niveau 1 !" : `Plus que ${reste} niveau${reste > 1 ? "x" : ""}, tu y es presque !`}</span>${imgSure(IMG.boscoSourire, "Bosco, la mascotte B comme bois", "")}</div>`;
+  <div class="ch-bosco"><span class="bulle">${maitre() ? "Maître panneautier, rien que ça !" : certified() ? "Tu es Expert agencement, chapeau !" : reste === 8 ? "Allez, on commence par le niveau 1 !" : `Plus que ${reste} niveau${reste > 1 ? "x" : ""}, tu y es presque !`}</span>${imgSure(IMG.boscoSourire, "Bosco, la mascotte B comme bois", "")}</div>`;
   const ban = $app.querySelector(".ch-banniere svg text"); if (ban) ban.setAttribute("fill", "#1D1D1B");
   $app.querySelectorAll(".ch-noeud").forEach(b => b.onclick = () => {
     const n = +b.dataset.l;

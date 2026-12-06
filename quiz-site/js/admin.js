@@ -167,7 +167,7 @@ function admQuestions(){
   return `<p class="small" style="margin:0 0 12px">Questions jouées au moins 3 fois, de la plus ratée à la moins ratée. C’est la liste des notions à retravailler en formation.</p>
   ${L.length ? L.map(r => `
     <div class="arow"><div class="top"><b style="font-weight:600">${esc(r.question)}</b><span class="pct">${r.p} %</span></div>
-    <small>${esc(nomFam(r.famille))} · niveau ${r.niveau === 6 ? "bonus" : r.niveau} · ${r.ratees} ratées sur ${r.total} réponses</small></div>`).join("")
+    <small>${esc(nomFam(r.famille))} · niveau ${r.niveau === NIV_BONUS ? "bonus" : r.niveau === NIV_EXPERT ? "experts" : r.niveau} · ${r.ratees} ratées sur ${r.total} réponses</small></div>`).join("")
   : `<div class="note">Pas encore assez de réponses. Les statistiques apparaîtront dès que les joueurs auront fait quelques parties.</div>`}`;
 }
 

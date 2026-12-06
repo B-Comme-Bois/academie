@@ -32,9 +32,10 @@ const anneau = (n, sur, coul) => {
   return `<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${n} sur ${sur}" style="flex:none"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--bg)" stroke-width="8"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${coul}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${part.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-family="Jost, sans-serif" font-size="16" font-weight="800" fill="currentColor">${n}/${sur}</text></svg>`;
 };
 function prochainNiveau(){
-  const n = [1, 2, 3, 4, 5].find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
+  const n = NIV_CERT.find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
   if (n) return {txt: `Suivant : ${LEVELS[n - 1].t}`, meta: `Niveau ${n} · 10 questions · 3 min`};
-  if (!(S.prog[6] && S.prog[6].stars > 0)) return {txt: "Suivant : le bonus Le bon conseil", meta: "8 mises en situation client · 4 min"};
+  if (!(S.prog[NIV_BONUS] && S.prog[NIV_BONUS].stars > 0)) return {txt: "Suivant : le bonus Le bon conseil", meta: "8 mises en situation client · 4 min"};
+  if (!maitre()) return {txt: "Suivant : le module Pour les experts", meta: "Pour devenir Maître panneautier"};
   return {txt: "Tout est réussi, bravo !", meta: "Rejoue pour améliorer tes étoiles"};
 }
 

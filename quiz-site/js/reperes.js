@@ -19,7 +19,7 @@
   document.head.appendChild(st);
 })();
 
-const niveauxReussis = () => [1, 2, 3, 4, 5].filter(n => S.prog[n] && S.prog[n].stars > 0).length;
+const niveauxReussis = () => NIV_CERT.filter(n => S.prog[n] && S.prog[n].stars > 0).length;
 const RANG = {txt: "", t: 0};
 async function chargerRang(){
   if (!sb || !ME || !AGENCES.includes(S.agence) || S.agence === "Autre") return;
@@ -38,12 +38,13 @@ function actionDuJour(){
     const due = aRevoir().length;
     return {t: "Tes questions du jour", p: `${due ? `${due} question${due > 1 ? "s" : ""} à revoir · ` : ""}2 minutes pour garder ta série 🔥`, go: lancerJour, cta: "Jouer"};
   }
-  const n = [1, 2, 3, 4, 5].find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
+  const n = NIV_CERT.find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
   if (n) {
     const lv = LEVELS[n - 1];
-    return {t: `Niveau ${n} · ${lv.t}`, p: `${niveauxReussis()}/5 vers ton certificat Expert agencement`, go: () => { ACAD.inMod = true; start(n, "jeu"); }, cta: "Commencer"};
+    return {t: `Niveau ${n} · ${lv.t}`, p: `${niveauxReussis()}/8 vers ton certificat Expert agencement`, go: () => { ACAD.inMod = true; start(n, "jeu"); }, cta: "Commencer"};
   }
-  if (!(S.prog[6] && S.prog[6].stars > 0)) return {t: "Bonus · Le bon conseil", p: "8 mises en situation client pour finir l’Agencement", go: () => { ACAD.inMod = true; start(6, "jeu"); }, cta: "Commencer"};
+  if (!(S.prog[NIV_BONUS] && S.prog[NIV_BONUS].stars > 0)) return {t: "Bonus · Le bon conseil", p: "8 mises en situation client pour finir l’Agencement", go: () => { ACAD.inMod = true; start(NIV_BONUS, "jeu"); }, cta: "Commencer"};
+  if (!maitre()) return {t: "Pour les experts", p: "Normes, marquages, feu : deviens Maître panneautier", go: () => { ACAD.inMod = true; start(NIV_EXPERT, "jeu"); }, cta: "Commencer"};
   if (ME && !DEFI.mine) return {t: `Défi de la semaine ${DEFI.num}`, p: "10 questions, les mêmes pour tout le monde", go: startDefi, cta: "Relever le défi"};
   return {t: "Tout est fait pour aujourd’hui, bravo !", p: "Envie de plus ? Défie un collègue en direct.", go: () => duelHub(), cta: "Lancer un duel", fini: true};
 }
@@ -58,7 +59,7 @@ academie = function(){
     <button id="repPts">⭐ ${fmt(totalPts())} <small>pts</small></button>
     <button id="repRang" style="${RANG.txt ? "" : "display:none"}">🏅 ${RANG.txt}</button>
     ${n ? `<button id="repSerie" title="Série de ${n} jour${n > 1 ? "s" : ""} d’affilée">🔥 ${n} <small>j</small></button>` : ""}
-    <button id="repCert">🎓 ${certified() ? "Certifié" : `${nr}/5`}</button>
+    <button id="repCert">🎓 ${maitre() ? "Maître panneautier" : certified() ? "Certifié" : `${nr}/8`}</button>
   </div>`);
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
   on("repPts", () => profile()); on("repCert", () => profile()); on("repRang", () => leaderboard()); on("repSerie", () => lancerJour());
@@ -78,11 +79,11 @@ academie = function(){
 /* Fin de niveau : la distance au certificat */
 const _eR5 = window.end;
 window.end = function(){
-  const niv = G && G.mode === "jeu" && !G.defi && !G.duel && !G.jour && G.n <= 5 ? G.n : 0;
+  const niv = G && G.mode === "jeu" && !G.defi && !G.duel && !G.jour && G.n <= 8 ? G.n : 0;
   const r = _eR5();
   if (niv) {
     const after = $app.querySelector(".end .stat") || $app.querySelector(".end .score");
-    const txt = certified() ? "🎓 Certificat Expert agencement obtenu !" : `🎓 ${niveauxReussis()}/5 vers ton certificat Expert agencement`;
+    const txt = certified() ? "🎓 Certificat Expert agencement obtenu !" : `🎓 ${niveauxReussis()}/8 vers ton certificat Expert agencement`;
     if (after) after.insertAdjacentHTML("afterend", `<p class="vers-cert">${txt}</p>`);
   }
   return r;

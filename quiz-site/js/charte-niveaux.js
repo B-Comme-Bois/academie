@@ -12,6 +12,9 @@
   .ch-noeud.ici{width:84px;height:84px;margin-left:-42px;background:#C77660;box-shadow:0 5px 0 #9E5A47,0 0 0 8px var(--poussin);font-size:34px}
   .ch-noeud.ferme{background:#E6DCD3;cursor:not-allowed}
   .ch-noeud.bonus{background:#1D1D1B}
+  .ch-noeud.bonus{outline:2px solid #4D443A;outline-offset:-2px}
+  .ch-noeud.expert{color:#FCD415;font-size:26px}
+  .ch-noeud.expert svg{color:#C9BEB7}
   .ch-noeud.bonus.fait{box-shadow:0 5px 0 #000}
   .ch-etiq{position:absolute;display:flex;flex-direction:column;gap:2px;z-index:1}
   .ch-etiq b{font-size:14px;font-weight:800;line-height:1.2}

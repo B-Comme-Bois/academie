@@ -55,6 +55,15 @@ async function premiereFois(type: string, cle: string): Promise<boolean> {
   return !error;
 }
 
+// Les envois programmés (rappel, défi) ne sont acceptés que s'ils viennent de la base : elle joint un ticket à usage
+// unique (table privée tickets_push), vérifié puis détruit ici. Sans ticket valide de moins de 10 minutes : refus.
+async function ticketValide(id: unknown, type: string): Promise<boolean> {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return false;
+  const depuis = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { data } = await sb.from("tickets_push").delete().eq("id", id).eq("type", type).gte("cree", depuis).select("id");
+  return !!(data && data.length);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -71,6 +80,7 @@ Deno.serve(async (req) => {
     }
 
     if (b.type === "rappel") {
+      if (!(await ticketValide(b.ticket, "rappel"))) return json({ erreur: "Réservé aux envois programmés" }, 403);
       const jour = new Date().toISOString().slice(0, 10);
       if (!(await premiereFois("rappel", jour))) return json({ deja: true });
       const { data: abos } = await sb.from("abonnements_push").select("joueur");
@@ -84,6 +94,7 @@ Deno.serve(async (req) => {
     }
 
     if (b.type === "defi") {
+      if (!(await ticketValide(b.ticket, "defi"))) return json({ erreur: "Réservé aux envois programmés" }, 403);
       const semaine = new Date().toISOString().slice(0, 10);
       if (!(await premiereFois("defi", semaine))) return json({ deja: true });
       const n = await envoyer(null, { titre: "🎯 Le nouveau défi de la semaine est ouvert", corps: "10 questions, un seul essai : à toi de jouer pour ton agence !", tag: "defi" });

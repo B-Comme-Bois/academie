@@ -19,7 +19,7 @@ const RPC={est_admin:true,est_animateur:true,salle_now:new Date().toISOString(),
  salle_creer:{id:'S1',code:'4827',famille:'agencement',sousfam:'',nb:5,seed:'abc',etat:'lobby',q:-1},
  salle_rejoindre:{id:'S1',code:'4827',famille:'agencement',sousfam:'',nb:5,seed:'abc',etat:'lobby',q:-1}};
 window.supabase={createClient:()=>({
- auth:{onAuthStateChange:(cb)=>{window.__cb=cb},signInWithOtp:async()=>({error:null}),verifyOtp:async()=>({error:null}),signOut:async()=>({})},
+ auth:{onAuthStateChange:(cb)=>{window.__cb=cb},signInWithOtp:async()=>({error:null}),verifyOtp:async()=>({error:null}),signOut:async()=>{window.__sorties=(window.__sorties||0)+1;return {}},signInAnonymously:async()=>{window.__anon=(window.__anon||0)+1;return {data:{user:{id:'inv1',is_anonymous:true}},error:null}}},
  from:qb,
  rpc:async(n,a)=>{__calls.push(['rpc',n]);if(n==='duel_resultat')return {data:Object.assign({},RPC.duel_repondre,{status:'termine',c_score:1000,c_bonnes:4,o_score:a.score,o_bonnes:a.bonnes}),error:null};if(n==='salle_etat')return {data:Object.assign({},RPC.salle_creer,{etat:a.p_etat,q:a.p_q,q_debut:new Date().toISOString()}),error:null};return {data:RPC[n]!==undefined?RPC[n]:null,error:null}},
  channel:()=>{const c={on:()=>c,subscribe:()=>c,send:()=>{}};return c},removeChannel:()=>{}

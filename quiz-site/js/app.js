@@ -51,6 +51,8 @@ const SB_URL = "https://yudbpqktalngxjddgwlc.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1ZGJwcWt0YWxuZ3hqZGRnd2xjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDYzMzgsImV4cCI6MjExMTM4MjMzOH0.O1DEhdZj1oykdg72PharixmENnVVxJ2i4tez7zn41nA";
 const CONTACT = "Pour toute question ou demande : robin@bouney.fr";
 let sb = null, ME = null, CUR = null;
+// Un invité (connexion anonyme) n’est pas un joueur : il ne peut que participer à une salle animée
+let INVITE = null;
 const LB = {rows:[], state:"init", last:"", sent:"", mode: S.name ? "login" : "signup"};
 
 function initSB(){
@@ -61,6 +63,11 @@ function initSB(){
   sb.auth.onAuthStateChange((ev, session) => {
     const was = ME && ME.id;
     // La session est rafraîchie régulièrement (retour sur l’onglet, jeton renouvelé) : on garde les rôles déjà vérifiés du même joueur
+    const anonyme = !!(session && session.user && session.user.is_anonymous);
+    INVITE = anonyme ? {id: session.user.id} : null;
+    if (anonyme) session = null;
+    if (session && !S.compte) { S.compte = true; save(); }
+    if (ev === "SIGNED_OUT" && !anonyme && was && S.compte) { S.compte = false; save(); }
     ME = session ? Object.assign(ME && ME.id === session.user.id ? {...ME} : {}, {id: session.user.id, email: session.user.email || "", admin: !!(ME && ME.id === session.user.id && ME.admin)}) : null;
     if (ME && ME.id !== was) setTimeout(syncFromRemote, 0);
     if (!ME && was) refreshStatic();
@@ -135,8 +142,7 @@ function privacy(){
     <h3>Qui voit quoi</h3><p>Les joueurs connectés voient ton prénom, ton agence et tes points au classement. Ton adresse e-mail n’est jamais affichée aux autres joueurs. Le responsable du quiz (administrateur) voit en plus ton adresse e-mail, ta dernière connexion et tes résultats, et peut supprimer ton compte.</p>
     <h3>Où sont les données</h3><p>Chez Supabase, sur un serveur en Europe.</p>
     <h3>Supprimer ton compte</h3><p>À tout moment depuis « Mes trophées », bouton « Supprimer mon compte » : ton compte et tes résultats en ligne sont effacés définitivement.</p>
-    <h3>Contact</h3><p>${esc(CONTACT)}</p>
-    <p class="small" style="margin-top:10px">Sans compte, tes résultats restent seulement dans le navigateur de ton appareil.</p>`, "Confidentialité");
+    <h3>Contact</h3><p>${esc(CONTACT)}</p>`, "Confidentialité");
 }
 
 /* ---------- Fiches (feuille superposée) ---------- */

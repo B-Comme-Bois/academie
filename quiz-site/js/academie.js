@@ -339,10 +339,8 @@ window.home = function(){
   const play = document.getElementById("play");
   const stack = h.querySelector(".stack");
   if (play && !ME) {
-    play.className = "linkbtn"; play.textContent = "Jouer sans compte";
-    const p = document.createElement("p"); p.className = "alt"; p.append("Pas envie de créer un compte ? ", play);
-    if (stack) stack.replaceWith(p);
-    p.insertAdjacentHTML("beforeend", `<br><span class="small">Tes scores resteront seulement sur cet appareil.</span>`);
+    // Pas de jeu sans compte : sans compte, on peut seulement rejoindre une salle animée (voir sans-compte.js)
+    if (stack) stack.remove(); else play.remove();
   } else if (play) { play.textContent = "Continuer"; }
   window.scrollTo(0,0);
 };

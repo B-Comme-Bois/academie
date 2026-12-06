@@ -48,6 +48,13 @@ with sync_playwright() as p:
     # Agencement niveau 1
     pg.click('#famAgencement'); w(300); ok("carte des niveaux : 8 niveaux, bonus et experts", ev("document.querySelectorAll('.ch-noeud').length")==10)
     pg.click('.ch-noeud[data-l="1"]'); w(200)
+    # voix enregistrée : chaque question a son enregistrement, et le bouton Écouter le joue
+    ok("voix : un enregistrement pour chaque question", ev("fetch('quiz-site/voix/index.json').then(r=>r.json()).then(x=>Q.filter(q=>!(x[cleVoix(q)]||[]).length||x[cleVoix(q)].length!==q.a.length+2).length===0 && (x.commun||[]).length===7)"))
+    ok("voix : la question affichée est reconnue, réponses dans l'ordre de l'écran", ev("(()=>{const m=morceauxQuestion(); return !!m && m.length===7 && m[1][0]==='commun' && m[1][1]===0 && m[2][1]===1+G.qs[G.i].a.indexOf(G.opts[0].t)})()"))
+    pg.click('#voixQ'); w(1500)
+    ok("voix : Écouter joue l'enregistrement (7 morceaux), pas la voix de l'appareil", ev("VOIX_SRC.length===7 && !speechSynthesis.speaking && document.getElementById('voixQ').getAttribute('aria-pressed')==='true'"), ev("JSON.stringify([VOIX_SRC.length, VOIX_CTX&&VOIX_CTX.state])"))
+    pg.click('#voixQ'); w(100)
+    ok("voix : un second appui arrête la lecture", ev("VOIX_SRC.length===0 && document.getElementById('voixQ').getAttribute('aria-pressed')==='false'"))
     for i in range(10):
         ev("answer(G.opts.findIndex(o=>o.ok))"); w(40)
         if i==0: ok("correction comme Bien joué", ev("!!document.querySelector('#fb .fb-titre')"))

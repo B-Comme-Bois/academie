@@ -47,6 +47,8 @@ function actionDuJour(){
   if (!maitre()) return {t: "Pour les experts", p: "Normes, marquages, feu : deviens Maître panneautier", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(NIV_EXPERT, "jeu"); }, cta: "Commencer"};
   const g = typeof prochaineGamme === "function" && prochaineGamme();
   if (g) return {t: `Gamme ${g.lab} · ${g.t}`, p: "La gamme agencement · hors certificat", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(g.n, "jeu"); }, cta: "Commencer"};
+  const m = LEVELS.find(l => l.mod && !(S.prog[l.n] && S.prog[l.n].stars > 0) && unlocked(l.n));
+  if (m) return {t: `${MODULES[m.mod].nom} · ${m.t}`, p: `${MODULES[m.mod].sous} · niveau ${m.lab}`, go: () => { ACAD.inMod = true; ACAD.mod = m.mod; start(m.n, "jeu"); }, cta: "Commencer"};
   if (ME && !DEFI.mine) return {t: `Défi de la semaine ${DEFI.num}`, p: "10 questions, les mêmes pour tout le monde", go: startDefi, cta: "Relever le défi"};
   return {t: "Tout est fait pour aujourd’hui, bravo !", p: "Envie de plus ? Défie un collègue en direct.", go: () => duelHub(), cta: "Lancer un duel", fini: true};
 }
@@ -81,11 +83,12 @@ academie = function(){
 /* Fin de niveau : la distance au certificat */
 const _eR5 = window.end;
 window.end = function(){
-  const niv = G && G.mode === "jeu" && !G.defi && !G.duel && !G.jour && G.n <= 8 ? G.n : 0;
+  const lvR = G && LEVELS[G.n - 1], horsCert = !!(lvR && (lvR.mod || lvR.gamme));
+  const niv = G && G.mode === "jeu" && !G.defi && !G.duel && !G.jour && (G.n <= 8 || horsCert) ? G.n : 0;
   const r = _eR5();
   if (niv) {
     const after = $app.querySelector(".end .stat") || $app.querySelector(".end .score");
-    const txt = certified() ? "🎓 Certificat Expert agencement obtenu !" : `🎓 ${niveauxReussis()}/8 vers ton certificat Expert agencement`;
+    const txt = horsCert ? "Progression du module" : certified() ? "🎓 Certificat Expert agencement obtenu !" : `🎓 ${niveauxReussis()}/8 vers ton certificat Expert agencement`;
     if (after) after.insertAdjacentHTML("afterend", `<p class="vers-cert">${txt}</p>`);
   }
   return r;

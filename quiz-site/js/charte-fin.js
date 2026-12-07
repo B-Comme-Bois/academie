@@ -31,7 +31,13 @@ window.end = function(){
   if (h) h.insertAdjacentHTML("beforebegin", `<div class="fin-bosco">${imgSure(reussi ? IMG.boscoChampagne : IMG.boscoSourire, reussi ? "Bosco lève sa coupe pour fêter le niveau" : "Bosco t’encourage à retenter", "")}</div>`);
   // 2. La progression vers le certificat, en cases
   const vc = fin.querySelector(".vers-cert");
-  if (vc) {
+  const lvF = G && LEVELS[G.n - 1];
+  if (vc && lvF && (lvF.mod || lvF.gamme)) {
+    // Niveau hors certificat : la progression du module, pas « x/8 vers ton certificat »
+    const L = lvF.mod ? niveauxDe(lvF.mod) : LEVELS.filter(l => l.gamme), fait = L.filter(l => S.prog[l.n] && S.prog[l.n].stars > 0).length;
+    const nomM = lvF.mod ? MODULES[lvF.mod].nom : "la gamme agencement";
+    vc.outerHTML = `<div class="fin-cert"><span class="l">${fait}/${L.length} niveaux · ${esc(nomM)}</span><span class="cases" role="img" aria-label="${fait} niveaux réussis sur ${L.length}">${L.map((l, i) => `<span class="${i < fait ? "ok" : ""}"></span>`).join("")}</span></div>`;
+  } else if (vc) {
     const nr = niveauxReussis();
     vc.outerHTML = `<div class="fin-cert">${certified()
       ? `<span class="l">${maitre() ? "Maître panneautier, chapeau !" : "Certificat Expert agencement obtenu !"}${ICO_CHAPEAU}</span><button class="btn btn-sec" id="finCert">Voir mon certificat</button>`

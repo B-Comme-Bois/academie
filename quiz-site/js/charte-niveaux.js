@@ -74,10 +74,18 @@ window.map = function(mode){
   if (mode !== "jeu") return;
   const carte = $app.querySelector(".map"); if (!carte) return;
   const nr = niveauxReussis(), reste = 8 - nr;
+  const tousAg = niveauxDe("agencement"), faitAg = tousAg.filter(l => S.prog[l.n] && S.prog[l.n].stars > 0).length;
+  const gammeReste = tousAg.filter(l => l.gamme && !(S.prog[l.n] && S.prog[l.n].stars > 0)).length;
+  const gTxt = `${gammeReste} niveau${gammeReste > 1 ? "x" : ""} de gamme`;
+  const titre = maitre() ? (gammeReste ? "Maître panneautier !" : "Agencement terminé, bravo !") : certified() ? "Certificat obtenu, bravo !" : "Ton chemin vers le certificat";
+  const sous = maitre() ? (gammeReste ? `Il te reste ${gTxt} à découvrir` : "Tu as le grade le plus élevé de l’Agencement")
+    : certified() ? `Il reste le module Pour les experts${gammeReste ? ` et ${gTxt}` : ""}`
+    : `Encore ${reste} niveau${reste > 1 ? "x" : ""} pour devenir Expert agencement`;
+  const bulle = maitre() ? (gammeReste ? "Maître panneautier ! La gamme t’attend en bas du chemin." : "Maître panneautier, rien que ça !") : certified() ? "Tu es Expert agencement, chapeau !" : reste === 8 ? "Allez, on commence par le niveau 1 !" : `Plus que ${reste} niveau${reste > 1 ? "x" : ""}, tu y es presque !`;
   carte.outerHTML = `
-  <div class="ch-banniere">${anneau(nr, 8, "#1D1D1B")}<span><b>${maitre() ? "Maître panneautier !" : certified() ? "Certificat obtenu, bravo !" : "Ton chemin vers le certificat"}</b><span>${maitre() ? "Tu as le grade le plus élevé de l’Agencement" : certified() ? "Il reste le module Pour les experts" : `Encore ${reste} niveau${reste > 1 ? "x" : ""} pour devenir Expert agencement`}</span></span></div>
+  <div class="ch-banniere">${anneau(faitAg, tousAg.length, "#1D1D1B")}<span><b>${titre}</b><span>${sous}</span></span></div>
   ${cheminNiveaux()}
-  <div class="ch-bosco"><span class="bulle">${maitre() ? "Maître panneautier, rien que ça !" : certified() ? "Tu es Expert agencement, chapeau !" : reste === 8 ? "Allez, on commence par le niveau 1 !" : `Plus que ${reste} niveau${reste > 1 ? "x" : ""}, tu y es presque !`}</span>${imgSure(IMG.boscoSourire, "Bosco, la mascotte B comme bois", "")}</div>`;
+  <div class="ch-bosco"><span class="bulle">${bulle}</span>${imgSure(IMG.boscoSourire, "Bosco, la mascotte B comme bois", "")}</div>`;
   const ban = $app.querySelector(".ch-banniere svg text"); if (ban) ban.setAttribute("fill", "#1D1D1B");
   $app.querySelectorAll(".ch-noeud").forEach(b => b.onclick = () => {
     const n = +b.dataset.l;

@@ -147,7 +147,7 @@ async function pushScore(force){
     nom: (S.nom || "").slice(0,40),
     agence: AGENCES.includes(S.agence) ? S.agence : "",
     total: Math.min(totalPts(), 999999),
-    etoiles: Math.min(totalStars(), 30),
+    etoiles: Math.min(totalStars(), 60),
     certifie: certified(),
     progression: {prog2:S.prog, prog:{1:S.prog[1],2:S.prog[2],3:S.prog[3],4:S.prog[4],6:S.prog[9]}, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null, jour:S.jour || null},
     maj: new Date().toISOString()

@@ -84,7 +84,7 @@ function academie(){
     <span class="go">${DEFI.mine ? "Rejouer" : "Jouer"}</span></button>
   <div class="fams">${FAMILLES.filter(f => f.dispo).map(famCard).join("")}</div>
   <h3 class="avenir-h">À venir</h3>
-  <div class="avenir">${FAMILLES.filter(f => !f.dispo).map(f => `<button class="av" data-fam="${f.id}" style="--fc:${f.c}"><span aria-hidden="true">${f.ico}</span>${esc(f.nom)}</button>`).join("")}</div>`;
+  <div class="avenir">${FAMILLES.filter(f => !f.dispo && !(typeof MODULES !== "undefined" && MODULES[f.id])).map(f => `<button class="av" data-fam="${f.id}" style="--fc:${f.c}"><span aria-hidden="true">${f.ico}</span>${esc(f.nom)}</button>`).join("")}</div>`;
   document.getElementById("back").onclick = () => window.home();
   document.getElementById("nLb").onclick = () => leaderboard();
   document.getElementById("nFi").onclick = () => fiches("map");
@@ -145,7 +145,10 @@ const FICHES_SF = {
     ["B’CONFIG et nos services", ["bconfig","atelier","bcoupe","livraison"]]
   ],
   "libre-service": [
-    ["Colles, finitions et visserie", ["colles","rubio","visserie"]]
+    ["Colles et chants", ["ls_bostik","ls_stratogrip","ls_colparquet","ls_chants"]],
+    ["Finitions et traitements", ["ls_blanchon","rubio","ls_bona","ls_entretien","ls_obbia"]],
+    ["Quincaillerie et fixations", ["ls_charpente","ls_vis","visserie","ls_terrasse","ls_weasyfix","ls_sol","ls_menuiserie"]],
+    ["Outillage et moulures", ["ls_festool","ls_moulures"]]
   ]
 };
 let FICHE_FAM = "agencement";

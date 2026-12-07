@@ -69,11 +69,17 @@ academie = function(){
       ${anneau(nr, NIV_CERT.length, f.c)}
       <span class="tx"><b>${esc(f.nom)}</b><span>${esc(suiv.txt)}</span><small>${esc(suiv.meta)}</small>${certified() ? `<span class="cert">🎓 Certifié</span>` : ""}</span>
       ${CHEVRON}</button>
+      ${["bconfig", "services"].map(m => { const M = MODULES[m], L = niveauxDe(m), fait = L.filter(l => S.prog[l.n] && S.prog[l.n].stars > 0).length;
+        return `<button class="ac-row mod" data-mod="${m}" style="--fc:${M.c}">
+      ${anneau(fait, L.length, M.c)}
+      <span class="tx"><b>${esc(M.nom)}</b><span>${esc(M.sous)}</span><small>${L.length} niveaux · 10 questions chacun</small></span>
+      ${CHEVRON}</button>`; }).join("")}
       <button class="ac-row" id="defiGo">
       <span class="pic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D1D1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#1D1D1B"/></svg></span>
       <span class="tx"><b style="font-size:16px">Défi ${esc(DEFI.num)}</b><p style="margin:0"><small>${DEFI.mine ? esc(defiStatus()) : "10 questions · 4 min · seul le premier essai compte"}</small></p></span>
       ${CHEVRON}</button>`;
-    document.getElementById("famAgencement").onclick = () => { ACAD.inMod = true; window.map("jeu"); };
+    document.getElementById("famAgencement").onclick = () => { ACAD.inMod = true; ACAD.mod = "agencement"; window.map("jeu"); };
+    fams.querySelectorAll("[data-mod]").forEach(b => b.onclick = () => { ACAD.inMod = true; ACAD.mod = b.dataset.mod; window.map("jeu"); });
     document.getElementById("defiGo").onclick = startDefi;
     if (typeof majDefiInfo === "function") majDefiInfo();
   }

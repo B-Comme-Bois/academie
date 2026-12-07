@@ -44,7 +44,7 @@ const ACAD = {inMod:false};
 
 function agencementProgress(){
   const done = NIV_CERT.filter(n => S.prog[n] && S.prog[n].stars > 0).length;
-  const stars = LEVELS.map(l => l.n).reduce((s,n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
+  const stars = niveauxDe("agencement").map(l => l.n).reduce((s,n) => s + ((S.prog[n] && S.prog[n].stars) || 0), 0);
   return {done, stars};
 }
 
@@ -97,7 +97,7 @@ function academie(){
   });
   $app.querySelectorAll(".fam, .av").forEach(b => b.onclick = () => {
     const f = FAMILLES.find(x => x.id === b.dataset.fam); if (!f) return;
-    if (f.dispo) { ACAD.inMod = true; window.map("jeu"); return; }
+    if (f.dispo) { ACAD.inMod = true; ACAD.mod = "agencement"; window.map("jeu"); return; }
     openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:32px">${f.ico}</span><h2 style="margin:0">${f.nom}</h2></div>
       <p class="small" style="margin-bottom:12px">Ce module est en préparation. Voici ce qu’il couvrira, comme sur le site B comme bois :</p>
       ${f.sf.map(s => `<div class="row" style="justify-content:flex-start;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:${f.c};flex:none"></span><span>${esc(s)}</span></div>`).join("")}`, f.nom);
@@ -112,7 +112,7 @@ window.map = function(mode){
   _mapA(mode);
   if (mode !== "jeu") return;
   const d = document.getElementById("defiGo"); if (d) d.remove();
-  const h = $app.querySelector(".topbar h2"); if (h) h.textContent = "Agencement";
+  const h = $app.querySelector(".topbar h2"); if (h) h.textContent = MODULES[ACAD.mod || "agencement"].nom;
   const nav = $app.querySelector(".nav3"); if (nav) nav.remove();
   const back = document.getElementById("back"); if (back) back.onclick = academie;
 };
@@ -137,13 +137,22 @@ const FICHES_SF = {
     ["Panneaux bois massifs", ["about","nonabout","troisplis"]],
     ["Plans de travail", ["ptagglo","solid"]],
     ["Panneaux déco", []],
-    ["Panneaux bruts et techniques", ["composite","cp","latte","part","fibres","osb","mfp","vapour","porte"]]
+    ["Panneaux bruts et techniques", ["composite","cp","latte","part","fibres","osb","mfp","vapour","porte"]],
+    ["Marques et finitions décoratives", ["pfleiderer","unilin","finsa","rehau","formica","fenix"]],
+    ["Essences fines : la gamme", ["tranchage","decospan","natursense"]],
+    ["Panneaux spéciaux", ["valchromat","fibracolour","fibralux","viroc","tricoya","mdfleger","mdfnext","troisplisq","latho","kerrock"]],
+    ["Habillages muraux", ["tocca","olicat","astrata","clicwall","wetwall","lambris"]],
+    ["B’CONFIG et nos services", ["bconfig","atelier","bcoupe","livraison"]]
+  ],
+  "libre-service": [
+    ["Colles, finitions et visserie", ["colles","rubio","visserie"]]
   ]
 };
 let FICHE_FAM = "agencement";
 (function(){
   const st = document.createElement("style");
   st.textContent = `
+  .fi-txt{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--poussin);color:#1D1D1B;font-weight:800;font-size:22px;letter-spacing:.02em}
   .fam-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
   .fam-chips .chip{flex:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
   .fam-chips .chip i{width:10px;height:10px;border-radius:50%;background:var(--fc);display:inline-block}
@@ -160,7 +169,7 @@ window.fiches = function(from){
   stopTimer(); onLB = null; CUR = null;
   const f = FAMILLES.find(x => x.id === FICHE_FAM) || FAMILLES[0];
   const groups = FICHES_SF[f.id];
-  const card = k => `<button class="fcard" data-f="${k}"><span class="fi"><img src="${IMG[FICHES[k].img]}" alt=""></span><b>${FAM[k]}</b><small>${FICHES[k].aspect}</small></button>`;
+  const card = k => `<button class="fcard" data-f="${k}"><span class="fi">${vignetteFiche(k)}</span><b>${FAM[k]}</b><small>${FICHES[k].aspect}</small></button>`;
   const body = groups
     ? groups.map(([t, keys]) => `<h3 class="sfh" style="--fc:${f.c}"><span></span>${esc(t)}${keys.length ? "" : " <small>· fiches à venir</small>"}</h3>` + (keys.length ? `<div class="fgrid">${keys.map(card).join("")}</div>` : "")).join("")
     : `<div class="note">Les fiches ${esc(f.nom)} arriveront avec le module. Sous-familles prévues :</div>

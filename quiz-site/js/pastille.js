@@ -9,6 +9,7 @@
 })();
 function familleDe(q){
   const id = (q && q.fam) || "agencement";
+  if (typeof MODULES !== "undefined" && MODULES[id] && id !== "agencement") return {id, nom: MODULES[id].nom, c: MODULES[id].c};
   return (typeof FAMILLES !== "undefined" && FAMILLES.find(f => f.id === id)) || {id, nom: id, c: "#C9BEB7"};
 }
 function pastilleFam(q){

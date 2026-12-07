@@ -144,7 +144,7 @@ window.fiches = function(from){
     if (!v) { res.innerHTML = ""; corps.style.display = ""; return; }
     const ks = Object.keys(FICHES).filter(k => norm(FAM[k] + " " + JSON.stringify(FICHES[k])).includes(v));
     corps.style.display = "none";
-    res.innerHTML = ks.length ? `<p class="small" style="margin:6px 0 10px">${ks.length} fiche${ks.length > 1 ? "s" : ""} trouvée${ks.length > 1 ? "s" : ""}</p><div class="fgrid">${ks.map(k => `<button class="fcard" data-f="${k}"><span class="fi"><img src="${IMG[FICHES[k].img]}" alt=""></span><b>${FAM[k]}</b><small>${FICHES[k].aspect}</small></button>`).join("")}</div>`
+    res.innerHTML = ks.length ? `<p class="small" style="margin:6px 0 10px">${ks.length} fiche${ks.length > 1 ? "s" : ""} trouvée${ks.length > 1 ? "s" : ""}</p><div class="fgrid">${ks.map(k => `<button class="fcard" data-f="${k}"><span class="fi">${vignetteFiche(k)}</span><b>${FAM[k]}</b><small>${FICHES[k].aspect}</small></button>`).join("")}</div>`
       : `<div class="note" style="margin-top:8px">Aucune fiche pour « ${esc(q.value)} » pour l’instant.</div>`;
     res.querySelectorAll(".fcard").forEach(b => b.onclick = () => openFiche(b.dataset.f));
   };

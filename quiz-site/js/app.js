@@ -8,11 +8,30 @@ const LEVELS = [
   {n:7, t:"Contreventement et portes", d:"OSB, MFP, Vapourblock, porte isolante", layers:["#D9A400","#B98A5E","#5F9595","#B98A5E","#D9A400"], badge:"contrevent"},
   {n:8, t:"Défi final", d:"Les 20 fiches mélangées", layers:["#FCD415","#F0A23B","#E5632E","#DE1729","#C77660"], badge:"expert"},
   {n:9, t:"Le bon conseil", d:"Mises en situation client", layers:["#FCD415","#1D1D1B","#FCD415","#1D1D1B","#FCD415"], badge:"conseiller", bonus:true},
-  {n:10, t:"Pour les experts", d:"Normes, marquages, émissions, feu", layers:["#1D1D1B","#DE1729","#1D1D1B","#FCD415","#1D1D1B"], badge:"maitre", expert:true}
+  {n:10, t:"Pour les experts", d:"Normes, marquages, émissions, feu", layers:["#1D1D1B","#DE1729","#1D1D1B","#FCD415","#1D1D1B"], badge:"maitre", expert:true},
+  /* La gamme : quatre niveaux ajoutés au parcours Agencement, hors certificat */
+  {n:11, lab:"A", gamme:true, t:"Marques et finitions", d:"Pfleiderer, Unilin, Finsa, Rehau, Formica, Fenix", layers:["#C77660","#F7F0EA","#1D1D1B","#F7F0EA","#C77660"]},
+  {n:12, lab:"B", gamme:true, t:"Essences fines", d:"Tranchage, assemblage, Decospan, Natur Sense", layers:["#A8744F","#E5AB85","#D9B48A","#E5AB85","#A8744F"]},
+  {n:13, lab:"C", gamme:true, t:"Panneaux spéciaux", d:"Teintés masse, MDF spéciaux, 3 plis, Latho, Kerrock", layers:["#1D1D1B","#5F9595","#C9BEB7","#5F9595","#1D1D1B"]},
+  {n:14, lab:"D", gamme:true, t:"Habillages muraux", d:"Tocca, Olicat, Astrata, Clicwall, Wetwall, lambris", layers:["#D9B48A","#1D1D1B","#D9B48A","#1D1D1B","#D9B48A"]},
+  /* Modules à part : B’CONFIG et Nos services */
+  {n:15, lab:"1", mod:"bconfig", t:"Composer un meuble", d:"Les 7 modèles, les matières, l’assemblage", layers:["#1D1D1B","#C77660","#F7F0EA","#C77660","#1D1D1B"]},
+  {n:16, lab:"2", mod:"bconfig", t:"Équiper et ajuster", d:"Quincaillerie, dressing, nouveautés de la V2", layers:["#1D1D1B","#FCD415","#F7F0EA","#FCD415","#1D1D1B"], badge:"ref_bconfig"},
+  {n:17, lab:"1", mod:"services", t:"L’atelier", d:"Découpe, pressage, usinage, chants", layers:["#B9A998","#F7F0EA","#B9A998","#F7F0EA","#B9A998"]},
+  {n:18, lab:"2", mod:"services", t:"B’COUPE et livraison", d:"Découpe en ligne, délais, flotte", layers:["#B9A998","#FCD415","#B9A998","#FCD415","#B9A998"]}
 ];
+/* Les modules de l’académie : le parcours Agencement, et deux modules à part */
+const MODULES = {
+  agencement: {nom:"Agencement", c:"#C77660"},
+  bconfig: {nom:"B’CONFIG", c:"#1D1D1B", ico:"🧩", sous:"L’outil de configuration 3D", acc:"Créez. Visualisez. Chiffrez."},
+  services: {nom:"Nos services", c:"#B9A998", ico:"🚚", sous:"Atelier, B’COUPE, livraison", acc:"Ce que nous faisons pour nos clients."}
+};
+const niveauxDe = mod => LEVELS.filter(l => (l.mod || "agencement") === mod);
+/* Niveaux ouverts d’emblée : le 1, le bonus, le premier niveau de la gamme et de chaque module */
+const NIV_LIBRES = [1, 9, 11, 15, 17];
 /* Les niveaux 1 à 8 donnent le certificat ; le 9 est le bonus ; le 10 (experts) donne le grade Maître panneautier */
 const NIV_CERT = [1,2,3,4,5,6,7,8], NIV_BONUS = 9, NIV_EXPERT = 10;
-const PER = {1:10,2:10,3:10,4:10,5:10,6:10,7:10,8:10,9:8,10:10};
+const PER = {1:10,2:10,3:10,4:10,5:10,6:10,7:10,8:10,9:8,10:10,11:10,12:10,13:10,14:10,15:10,16:10,17:10,18:10};
 const TIME = n => n===NIV_BONUS ? 35000 : n===NIV_EXPERT ? 30000 : 25000;
 const AGENCES = ["Bouney","Beaumartin","Batibois","DockBois","Autre"];
 
@@ -27,6 +46,7 @@ const BADGES = {
   contrevent:{i:"🏠", t:"Bien contreventé", d:"Niveau 7 sans faute"},
   conseiller:{i:"🤝", t:"Le bon conseiller", d:"Le bon conseil sans faute"},
   maitre:{i:"🪚", t:"Maître panneautier", d:"Module Experts sans faute"},
+  ref_bconfig:{i:"🧩", t:"Référent B’CONFIG", d:"B’CONFIG niveau 2 sans faute"},
   eclair:{i:"⚡", t:"Éclair", d:"Niveau réussi en moins de 5 s par question"},
   serie10:{i:"🔥", t:"Série de 10", d:"10 bonnes réponses d’affilée"},
   sansfaute:{i:"⭐", t:"Sans faute", d:"3 étoiles sur un niveau"},
@@ -52,7 +72,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const shuffle = arr => { const a = arr.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const certified = () => NIV_CERT.every(n => S.prog[n] && S.prog[n].stars > 0);
 const maitre = () => !!(S.prog[NIV_EXPERT] && S.prog[NIV_EXPERT].stars > 0);
-const unlocked = n => n === 1 || n === NIV_BONUS || (n === NIV_EXPERT ? certified() : !!(S.prog[n-1] && S.prog[n-1].stars > 0));
+const unlocked = n => NIV_LIBRES.includes(n) || (n === NIV_EXPERT ? certified() : !!(S.prog[n-1] && S.prog[n-1].stars > 0));
 // Le défi final mélange toutes les fiches : il pioche dans les niveaux 1 à 7 et dans ses propres questions
 const poolNiveau = n => n === 8 ? Q.filter(q => !q.fam && q.l >= 1 && q.l <= 8) : Q.filter(q => q.l === n);
 const totalPts = () => Object.values(S.prog).reduce((s,p)=>s+(p.best||0),0);
@@ -127,7 +147,7 @@ async function pushScore(force){
     nom: (S.nom || "").slice(0,40),
     agence: AGENCES.includes(S.agence) ? S.agence : "",
     total: Math.min(totalPts(), 999999),
-    etoiles: Math.min(totalStars(), 30),
+    etoiles: Math.min(totalStars(), 60),
     certifie: certified(),
     progression: {prog2:S.prog, prog:{1:S.prog[1],2:S.prog[2],3:S.prog[3],4:S.prog[4],6:S.prog[9]}, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null, jour:S.jour || null},
     maj: new Date().toISOString()
@@ -164,13 +184,19 @@ function privacy(){
 }
 
 /* ---------- Fiches (feuille superposée) ---------- */
+function vignetteFiche(k){
+  const F = FICHES[k] || {};
+  if (F.img && IMG[F.img]) return `<img src="${IMG[F.img]}" alt="">`;
+  const mots = (FAM[k] || k).replace(/[^A-Za-zÀ-ÿ0-9 ’'-]/g, " ").split(/[ ’'-]+/).filter(m => m.length > 1);
+  return `<span class="fi-txt" aria-hidden="true">${esc(((mots[0] || "?")[0] + ((mots[1] || mots[0] || "")[mots[1] ? 0 : 1] || "")).toUpperCase())}</span>`;
+}
 function openFiche(f){
   const F = FICHES[f]; if (!F) return;
-  openSheet(`<div class="qimg"><img src="${IMG[F.img]}" alt=""></div>
+  openSheet(`${F.img && IMG[F.img] ? `<div class="qimg"><img src="${IMG[F.img]}" alt=""></div>` : ""}
     <h2>${FAM[f]}</h2>
     <div class="aspect">${F.aspect}</div>
-    <h3>Composition</h3><p>${F.comp}</p>
-    <h3>Usages</h3><p>${F.usage}</p>
+    <h3>${F.usage ? "Composition" : "En bref"}</h3><p>${F.comp}</p>
+    ${F.usage ? `<h3>Usages</h3><p>${F.usage}</p>` : ""}
     <div class="cle">À retenir : ${F.cle}</div>`, "Fiche " + FAM[f]);
 }
 function closeSheet(){ const s = document.getElementById("sheet"); if (s) s.remove(); }
@@ -431,7 +457,7 @@ function end(){
     if (!was && certified()) { justCert = true; S.certDate = new Date().toISOString(); give("diplome"); }
     save(); pushScore();
   }
-  const nextOpen = jeu && passed && G.n < 8;
+  const nextOpen = jeu && passed && (G.n < 8 || [11,12,13,15,17].includes(G.n));
   const errs = G.wrong.length;
   const back = G.mode==="revision" ? "revision" : "jeu";
   const head = G.mode==="erreurs" ? (errs ? "Encore un effort" : "Erreurs corrigées !")
@@ -541,7 +567,7 @@ function fiches(from){
   </div>
   <p class="small" style="margin:-6px 0 14px">Les 20 fiches de l’Agencement. Touche une fiche pour réviser.</p>
   <div class="fgrid">
-    ${Object.keys(FAM).map(f=>`<button class="fcard" data-f="${f}"><span class="fi"><img src="${IMG[FICHES[f].img]}" alt=""></span><b>${FAM[f]}</b><small>${FICHES[f].aspect}</small></button>`).join("")}
+    ${Object.keys(FAM).map(f=>`<button class="fcard" data-f="${f}"><span class="fi">${vignetteFiche(f)}</span><b>${FAM[f]}</b><small>${FICHES[f].aspect}</small></button>`).join("")}
   </div>`;
   document.getElementById("back").onclick = () => from === "home" ? home() : map("jeu");
   $app.querySelectorAll(".fcard").forEach(b => b.onclick = () => openFiche(b.dataset.f));
@@ -565,7 +591,7 @@ function profile(){
       : `<p class="small" style="margin:0 0 8px">Réussis les 8 niveaux pour le débloquer : ${done}/8.</p><div class="bar" style="max-width:none"><span style="width:${done*12.5}%;background:#FCD415"></span></div>`}
   </div>
   <div class="card"><h3>Meilleurs scores</h3>
-    ${LEVELS.map(lv=>{const p=S.prog[lv.n]||{};return `<div class="row"><span>${lv.bonus?"★":lv.expert?"◆":lv.n+"."} ${lv.t}</span><span class="stars">${[1,2,3].map(i=>starSVG(i<=(p.stars||0))).join("")}</span><b style="min-width:62px;text-align:right">${fmt(p.best)}</b></div>`}).join("")}
+    ${LEVELS.map(lv=>{const p=S.prog[lv.n]||{};return `<div class="row"><span>${lv.bonus?"★":lv.expert?"◆":lv.mod?MODULES[lv.mod].nom+" "+lv.lab+" ·":lv.gamme?"Gamme "+lv.lab+" ·":lv.n+"."} ${lv.t}</span><span class="stars">${[1,2,3].map(i=>starSVG(i<=(p.stars||0))).join("")}</span><b style="min-width:62px;text-align:right">${fmt(p.best)}</b></div>`}).join("")}
   </div>
   <div class="card"><h3>Badges (${S.badges.length}/${Object.keys(BADGES).length})</h3>
     <div class="badges">${Object.entries(BADGES).map(([id,b])=>`<div class="bdg${S.badges.includes(id)?"":" off"}"><span class="ico">${b.i}</span><span><b>${b.t}</b><small>${b.d}</small></span></div>`).join("")}</div>

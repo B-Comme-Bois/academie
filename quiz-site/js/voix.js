@@ -73,8 +73,10 @@ function questionAffichee(){
   const p = $app.querySelector(".prompt, h2.q, .question h2, .qtext"); if (!p || typeof Q === "undefined") return null;
   const txt = voixNet(p.innerText), reps = [...$app.querySelectorAll(".ans")].map(b => voixNet(b.innerText));
   if (!reps.length || reps.length > 3) return null;
+  const vue = $app.querySelector(".qimg img"), srcVue = vue ? vue.getAttribute("src") : null;
   for (const q of Q) {
     if (voixNet(q.q) !== txt) continue;
+    if (srcVue && q.img && IMG[q.img] !== srcVue) continue;   // même énoncé, autre image : ce n’est pas celle-là
     const ordre = reps.map(r => q.a.findIndex(a => r === voixNet(a) || r.endsWith(" " + voixNet(a))));
     if (ordre.every(i => i >= 0) && new Set(ordre).size === ordre.length) return {q, ordre};
   }

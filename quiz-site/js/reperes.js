@@ -41,10 +41,12 @@ function actionDuJour(){
   const n = NIV_CERT.find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
   if (n) {
     const lv = LEVELS[n - 1];
-    return {t: `Niveau ${n} · ${lv.t}`, p: `${niveauxReussis()}/8 vers ton certificat Expert agencement`, go: () => { ACAD.inMod = true; start(n, "jeu"); }, cta: "Commencer"};
+    return {t: `Niveau ${n} · ${lv.t}`, p: `${niveauxReussis()}/8 vers ton certificat Expert agencement`, go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(n, "jeu"); }, cta: "Commencer"};
   }
-  if (!(S.prog[NIV_BONUS] && S.prog[NIV_BONUS].stars > 0)) return {t: "Bonus · Le bon conseil", p: "8 mises en situation client pour finir l’Agencement", go: () => { ACAD.inMod = true; start(NIV_BONUS, "jeu"); }, cta: "Commencer"};
-  if (!maitre()) return {t: "Pour les experts", p: "Normes, marquages, feu : deviens Maître panneautier", go: () => { ACAD.inMod = true; start(NIV_EXPERT, "jeu"); }, cta: "Commencer"};
+  if (!(S.prog[NIV_BONUS] && S.prog[NIV_BONUS].stars > 0)) return {t: "Bonus · Le bon conseil", p: "8 mises en situation client pour finir l’Agencement", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(NIV_BONUS, "jeu"); }, cta: "Commencer"};
+  if (!maitre()) return {t: "Pour les experts", p: "Normes, marquages, feu : deviens Maître panneautier", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(NIV_EXPERT, "jeu"); }, cta: "Commencer"};
+  const g = typeof prochaineGamme === "function" && prochaineGamme();
+  if (g) return {t: `Gamme ${g.lab} · ${g.t}`, p: "La gamme agencement · hors certificat", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(g.n, "jeu"); }, cta: "Commencer"};
   if (ME && !DEFI.mine) return {t: `Défi de la semaine ${DEFI.num}`, p: "10 questions, les mêmes pour tout le monde", go: startDefi, cta: "Relever le défi"};
   return {t: "Tout est fait pour aujourd’hui, bravo !", p: "Envie de plus ? Défie un collègue en direct.", go: () => duelHub(), cta: "Lancer un duel", fini: true};
 }
@@ -73,7 +75,7 @@ academie = function(){
   }
   // 3. Carte Agencement : les vrais niveaux
   const sf = $app.querySelector('.fam.big[data-fam="agencement"] .sf');
-  if (sf) sf.textContent = LEVELS.filter(l => !l.bonus).map(l => `${l.n}. ${l.t}`).join(" · ") + " · Bonus : Le bon conseil";
+  if (sf) sf.textContent = LEVELS.filter(l => !l.bonus && l.n <= 10).map(l => `${l.n}. ${l.t}`).join(" · ") + " · Bonus : Le bon conseil";
 };
 
 /* Fin de niveau : la distance au certificat */

@@ -59,7 +59,8 @@ def main():
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "voix-tmp.wav", "-ac", "1", "-ar", str(SR), "-b:a", "40k", f"{SORTIE}/{nom}.mp3"], check=True)
             os.remove("voix-tmp.wav")
             index[nom] = segs
-            print("fait :", nom)
+            json.dump(index, open(chemin_index, "w"), separators=(",", ":"))   # sauvegarde à chaque fichier : une reprise ne refait rien
+            print("fait :", nom, flush=True)
     inutiles = [n for n in index if n not in voulu]
     for n in inutiles:
         del index[n]

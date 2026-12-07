@@ -1,6 +1,7 @@
 import re
 MOTS={"CARB":"Carb","INIES":"Iniesse"}
-REMP=[(r"10/10\s?[eè]me","dix dixièmes"),(r"\b2/3\b","deux tiers"),(r"\b1/3\b","un tiers"),
+REMP=[(r"24 ?h ?/ ?24","24 heures sur 24"),(r"7 ?j ?/ ?7","7 jours sur 7"),(r"\bJ\+(\d)",r"J pluss \1"),(r"Ø ?","diamètre "),(r"(\d) h\b",r"\1 heures"),
+ (r"XTreme","Extrême"),(r"E-Z","E Z"),(r"B’CONFIG","B config"),(r"B’COUPE","B coupe"),(r"MDF\.HLS","MDF point H L S"),(r"\bUS\b","U S"),(r"\bV2\b","V 2"),(r"10/10\s?[eè]me","dix dixièmes"),(r"\b2/3\b","deux tiers"),(r"\b1/3\b","un tiers"),
  (r"mg/m²·h","milligrammes par mètre carré et par heure"),(r"mg/m³","milligrammes par mètre cube"),(r"kg/m³","kilos par mètre cube"),
  (r"N/mm²","newtons par millimètre carré"),(r"m²","mètres carrés"),(r"\bn°\s?","numéro "),
  (r"\b1re\b","première"),(r"\b2e\b","deuxième"),(r"\b3e\b","troisième"),(r"\b4e\b","quatrième"),

@@ -48,6 +48,8 @@ with sync_playwright() as p:
     # Agencement niveau 1
     pg.click('#famAgencement'); w(300); ok("carte des niveaux : 8 niveaux, bonus, experts et 4 niveaux de gamme", ev("document.querySelectorAll('.ch-noeud').length")==14)
     ok("gamme : le niveau A est ouvert d'emblée, le B est fermé", ev("unlocked(11) && !unlocked(12) && document.querySelector('.ch-noeud[data-l=\"11\"]').classList.contains('ouvert') && document.querySelector('.ch-noeud[data-l=\"12\"]').classList.contains('ferme')"))
+    ok("images : chaque question illustrée et chaque fiche pointent vers un fichier qui existe", ev("Promise.all([...new Set([...Q.filter(q=>q.img).map(q=>IMG[q.img]), ...Object.values(FICHES).filter(f=>f.img).map(f=>IMG[f.img])])].map(u=>u?fetch(u).then(r=>r.ok&&/image/.test(r.headers.get('content-type')||'')):false)).then(a=>a.length>=60&&a.every(Boolean))"))
+    ok("images : 13 nouvelles questions illustrées (essences fines, B'CONFIG)", ev("Q.filter(q=>q.img&&q.l>=11).length")==13)
     ok("modules : assez de questions pour chaque nouveau niveau", ev("[11,12,13,14,15,16,17,18].every(n => poolNiveau(n).length >= PER[n])"))
     pg.click('.ch-noeud[data-l="1"]'); w(200)
     # voix enregistrée : chaque question a son enregistrement, et le bouton Écouter le joue
@@ -116,7 +118,7 @@ with sync_playwright() as p:
     # parcours à 8 niveaux, experts et grade Maître panneautier
     ok("questions : 3 nouveaux niveaux, défi final, experts", ev("[5,6,7].every(n=>Q.filter(q=>q.l===n).length>=10) && poolNiveau(8).length>140 && Q.filter(q=>q.l===10).length>=30 && Q.filter(q=>q.l===9).length>=20"))
     ok("chaque question a 3 réponses et une fiche ou un thème", ev("Q.every(q=>q.a.length===3 && new Set(q.a).size===3 && (FICHES[q.f]||THEMES[q.f]))"))
-    ok("chaque fiche a son image ou ses initiales", ev("Object.keys(FICHES).every(k=>!FICHES[k].img || !!IMG[FICHES[k].img]) && Object.keys(FICHES).filter(k=>FICHES[k].img).length===20"))
+    ok("chaque fiche a son image ou ses initiales", ev("Object.keys(FICHES).every(k=>!FICHES[k].img || !!IMG[FICHES[k].img]) && Object.keys(FICHES).filter(k=>FICHES[k].img).length===49"))
     ok("ancienne progression convertie : défi final à repasser, bonus conservé", ev("JSON.stringify(progV2({1:{best:1,stars:3},5:{best:9,stars:3},6:{best:7,stars:2}}))")=='{"1":{"best":1,"stars":3},"9":{"best":7,"stars":2}}')
     sauve=ev("JSON.stringify(S.prog)")
     ev("[1,2,3,4,5,6,7].forEach(k=>S.prog[k]={best:1000,stars:2}); delete S.prog[8]; delete S.prog[10]")
@@ -208,7 +210,7 @@ with sync_playwright() as p:
     ok("Nos services : 2 niveaux", ev("document.querySelectorAll('.ch-noeud').length===2 && document.querySelector('.topbar h2').textContent==='Nos services'"))
     ev("ACAD.mod='agencement'; map('jeu')"); w(300); pg.screenshot(path=f'captures/{tag}_gamme.png', full_page=True)
     ev("FICHE_FAM='agencement'; fiches('map')"); w(300)
-    ok("fiches : les nouvelles fiches s'affichent sans image cassée", ev("document.querySelectorAll('.fcard').length>=45 && document.querySelectorAll('.fi-txt').length>=25 && [...document.querySelectorAll('.fcard img')].every(i=>!/undefined/.test(i.getAttribute('src')))"), ev("document.querySelectorAll('.fcard').length+' '+document.querySelectorAll('.fi-txt').length"))
+    ok("fiches : les nouvelles fiches s'affichent sans image cassée", ev("document.querySelectorAll('.fcard').length>=45 && document.querySelectorAll('.fi-txt').length===3 && [...document.querySelectorAll('.fcard img')].every(i=>!/undefined/.test(i.getAttribute('src')))"), ev("document.querySelectorAll('.fcard').length+' '+document.querySelectorAll('.fi-txt').length"))
     ev("openFiche('bconfig')"); w(300); ok("fiche B'CONFIG lisible", ev("/Aucun logiciel/.test(document.getElementById('sheet').textContent)")); ev("closeSheet()")
     # certificat : la planche gravée, standard (chêne, vis) puis expert (noyer, laiton)
     ev("window.__p=JSON.stringify(S.prog); NIV_CERT.forEach(n=>S.prog[n]={stars:3,best:1000}); delete S.prog[NIV_EXPERT]; certificate()"); w(1500)

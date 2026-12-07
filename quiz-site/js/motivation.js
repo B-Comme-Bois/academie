@@ -53,7 +53,7 @@ certificate = function(){
     a.href = u; a.download = nomF; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   };
   document.getElementById("certShare").onclick = async () => {
-    const texte = `🎓 Je suis certifié « ${maitre() ? "Maître panneautier" : "Expert panneaux d’agencement"} » sur l’académie B comme bois !`;
+    const texte = `🎓 Je suis certifié « ${maitre() ? "Maître panneautier" : "Conseiller certifié Agencement"} » sur l’académie B comme bois !`;
     try {
       const f = new File([await imageCertificat()], nomF, {type: "image/png"});
       if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: texte}); return; }

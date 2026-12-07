@@ -45,6 +45,8 @@ function actionDuJour(){
   }
   if (!(S.prog[NIV_BONUS] && S.prog[NIV_BONUS].stars > 0)) return {t: "Bonus · Le bon conseil", p: "8 mises en situation client pour finir l’Agencement", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(NIV_BONUS, "jeu"); }, cta: "Commencer"};
   if (!maitre()) return {t: "Pour les experts", p: "Normes, marquages, feu : deviens Maître panneautier", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(NIV_EXPERT, "jeu"); }, cta: "Commencer"};
+  const g = typeof prochaineGamme === "function" && prochaineGamme();
+  if (g) return {t: `Gamme ${g.lab} · ${g.t}`, p: "La gamme agencement · hors certificat", go: () => { ACAD.inMod = true; ACAD.mod = "agencement"; start(g.n, "jeu"); }, cta: "Commencer"};
   if (ME && !DEFI.mine) return {t: `Défi de la semaine ${DEFI.num}`, p: "10 questions, les mêmes pour tout le monde", go: startDefi, cta: "Relever le défi"};
   return {t: "Tout est fait pour aujourd’hui, bravo !", p: "Envie de plus ? Défie un collègue en direct.", go: () => duelHub(), cta: "Lancer un duel", fini: true};
 }

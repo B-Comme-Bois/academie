@@ -19,6 +19,7 @@
   .ac-row .pic{width:44px;height:44px;border-radius:14px;background:var(--poussin);display:grid;place-items:center;flex:none}
   .ac-row .defi-info{display:block;font-size:13px;color:var(--muted);font-weight:600}
   .ac-row .cert{background:var(--jaune);color:#1D1D1B;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;align-self:flex-start;margin-top:4px}
+  .ac-row .cert.vers{background:var(--bg);color:var(--text)}
   .avenir-h{font-size:13px !important;font-weight:700 !important;color:var(--muted) !important;margin:6px 0 8px !important}
   html .av{background:var(--surface);box-shadow:none;padding:6px 11px;font-size:13px;gap:6px}
   html .av .dot{width:10px;height:10px;border-radius:50%;background:var(--fc);flex:none}
@@ -31,11 +32,16 @@ const anneau = (n, sur, coul) => {
   const r = 26, c = 2 * Math.PI * r, part = c * n / sur;
   return `<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${n} sur ${sur}" style="flex:none"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--bg)" stroke-width="8"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${coul}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${part.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-family="Jost, sans-serif" font-size="16" font-weight="800" fill="currentColor">${n}/${sur}</text></svg>`;
 };
+/* L’Agencement compte tous ses niveaux : les 8 du certificat, le bonus, les experts et la gamme */
+const reussiNiv = n => !!(S.prog[n] && S.prog[n].stars > 0);
+const prochaineGamme = () => LEVELS.find(l => l.gamme && !reussiNiv(l.n) && unlocked(l.n));
 function prochainNiveau(){
   const n = NIV_CERT.find(k => !(S.prog[k] && S.prog[k].stars > 0) && unlocked(k));
   if (n) return {txt: `Suivant : ${LEVELS[n - 1].t}`, meta: `Niveau ${n} · 10 questions · 3 min`};
   if (!(S.prog[NIV_BONUS] && S.prog[NIV_BONUS].stars > 0)) return {txt: "Suivant : le bonus Le bon conseil", meta: "8 mises en situation client · 4 min"};
   if (!maitre()) return {txt: "Suivant : le module Pour les experts", meta: "Pour devenir Maître panneautier"};
+  const g = prochaineGamme();
+  if (g) return {txt: `Suivant : Gamme ${g.lab} · ${g.t}`, meta: "La gamme · 10 questions · hors certificat"};
   return {txt: "Tout est réussi, bravo !", meta: "Rejoue pour améliorer tes étoiles"};
 }
 
@@ -64,10 +70,11 @@ academie = function(){
   const fams = $app.querySelector(".fams");
   if (fams && nav) {
     const f = FAMILLES.find(x => x.dispo), nr = niveauxReussis(), suiv = prochainNiveau();
+    const tousAg = niveauxDe("agencement"), faitAg = tousAg.filter(l => reussiNiv(l.n)).length;
     fams.insertAdjacentHTML("beforebegin", `<h3 class="ac-h">Mes formations</h3>`);
     fams.innerHTML = `<button class="ac-row mod" id="famAgencement" style="--fc:${f.c}">
-      ${anneau(nr, NIV_CERT.length, f.c)}
-      <span class="tx"><b>${esc(f.nom)}</b><span>${esc(suiv.txt)}</span><small>${esc(suiv.meta)}</small>${certified() ? `<span class="cert">🎓 Certifié</span>` : ""}</span>
+      ${anneau(faitAg, tousAg.length, f.c)}
+      <span class="tx"><b>${esc(f.nom)}</b><span>${esc(suiv.txt)}</span><small>${esc(suiv.meta)}</small>${certified() ? `<span class="cert">🎓 Certifié</span>` : `<span class="cert vers">🎓 Certificat ${nr}/${NIV_CERT.length}</span>`}</span>
       ${CHEVRON}</button>
       ${["bconfig", "services"].map(m => { const M = MODULES[m], L = niveauxDe(m), fait = L.filter(l => S.prog[l.n] && S.prog[l.n].stars > 0).length;
         return `<button class="ac-row mod" data-mod="${m}" style="--fc:${M.c}">

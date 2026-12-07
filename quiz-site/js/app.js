@@ -560,7 +560,7 @@ function profile(){
     <span class="pill">${fmt(totalPts())} pts</span>
   </div>
   <div class="card certcard">
-    <h3>🎓 Certificat Expert panneaux d’agencement</h3>
+    <h3>🎓 Certificat Agencement · Conseiller certifié</h3>
     ${certified() ? `<button class="btn btn-jaune" id="cert">Voir mon certificat</button>`
       : `<p class="small" style="margin:0 0 8px">Réussis les 8 niveaux pour le débloquer : ${done}/8.</p><div class="bar" style="max-width:none"><span style="width:${done*12.5}%;background:#FCD415"></span></div>`}
   </div>

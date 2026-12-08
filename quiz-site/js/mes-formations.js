@@ -6,10 +6,10 @@
   .mf-page{container-type:inline-size}
   html body .bureau-centre .fams.mf{display:flex !important;gap:22px;margin-bottom:24px}
   html body .bureau-centre .fams.mf > *{height:auto}
-  html body .bureau-centre .fams.mf > .mf-rep{height:220px}
-  .mf-rep{position:relative;display:block;width:100%;height:232px;border:0;border-radius:24px;overflow:hidden;padding:0;text-align:left;color:#fff;background:#3A2A20 center/cover no-repeat;cursor:pointer;font:inherit}
+  html body .bureau-centre .fams.mf > .mf-rep{height:auto;min-height:220px}
+  .mf-rep{position:relative;display:block;width:100%;min-height:232px;border:0;border-radius:24px;overflow:hidden;padding:0;text-align:left;color:#fff;background:#3A2A20 center/cover no-repeat;cursor:pointer;font:inherit}
   .mf-rep::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(29,20,14,.92) 0%,rgba(29,20,14,.72) 55%,rgba(29,20,14,.15) 100%)}
-  .mf-rep .tx{position:absolute;left:18px;top:18px;right:128px;display:flex;flex-direction:column;align-items:flex-start}
+  .mf-rep .tx{position:relative;padding:18px 128px 18px 18px;display:flex;flex-direction:column;align-items:flex-start}
   .mf-rep .lab{background:var(--fc);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
   .mf-rep .lab .rp{display:none}
   .mf-rep .ti{font-size:21px;font-weight:800;line-height:1.1;margin:10px 0 4px}
@@ -57,9 +57,9 @@
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mf-tout{box-shadow:inset 0 0 0 1.5px #4D443A,0 3px 0 #000}}
   /* Version large selon la place réellement disponible (la colonne du milieu est étroite entre 1100 et 1300 px) */
   @container (min-width:540px){
-    .mf-rep{height:220px}
+    .mf-rep{min-height:220px}
     .mf-rep .lab .rp{display:inline}
-    .mf-rep .tx{left:26px;top:22px;right:230px}
+    .mf-rep .tx{padding:22px 230px 22px 26px}
     .mf-rep .ti{font-size:26px}
     .mf-rep .bosco{right:30px;height:200px}
     .mf-rep .bulle{right:170px;top:20px;max-width:170px;font-size:13px;padding:8px 10px}

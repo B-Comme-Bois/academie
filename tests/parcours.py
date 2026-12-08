@@ -243,6 +243,7 @@ with sync_playwright() as p:
     # modules à part : B'CONFIG et Nos services
     ev("ACAD.inMod=false; academie()"); w(400)
     ok("accueil de l'académie : 4 formations différentes (carte Reprendre + 3 tuiles)", ev("new Set([document.getElementById('mfRep').dataset.f, ...[...document.querySelectorAll('.fams .mf-t[data-f]')].map(t=>t.dataset.f)]).size===4"))
+    ok("accueil : le bouton « Jouer » reste entier dans la carte Reprendre, même avec un titre long", ev("(()=>{const c=document.getElementById('mfRep'),t=c.querySelector('.ti'),old=t.innerHTML; t.innerHTML='Niveau 2<br>Coups de cœur, composite et résineux, pose et finitions'; const r=c.getBoundingClientRect(),j=document.getElementById('mfJouer').getBoundingClientRect(),res=j.bottom<=r.bottom-4; t.innerHTML=old; return res})()"))
     pg.click('#mfTout'); w(400)
     ok("page Mes formations : 6 formations et 5 familles à venir, par thème", ev("document.querySelectorAll('.mf-page .mf-t[data-f]').length===6 && document.querySelectorAll('.mf-page .mf-t.bientot').length===5 && document.querySelectorAll('.mf-page .mf-g').length===3"))
     ok("page Mes formations : sur ordinateur, l'onglet du menu est surligné", ev("!ECRAN_LARGE.matches || (document.querySelector('.bureau-gauche .nav-form').getAttribute('aria-current')==='page' && !document.querySelector('.bureau-gauche .nav-accueil').hasAttribute('aria-current'))"))

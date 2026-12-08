@@ -9,12 +9,12 @@ window.answer = function(k){
   return _ansSig(k);
 };
 
-reportQuestion = function(q){
+reportQuestion = function(q, ctx){
   if (!sb || !ME) {
     openSheet(`<h2>Signaler une erreur</h2><p>Connecte-toi à ton compte pour envoyer un signalement.</p>`, "Signaler une erreur");
     return;
   }
-  const contexte = {f: q.f || "", l: q.l || 0, mode: (typeof G !== "undefined" && G && G.mode) || "", choix: SIG_CHOIX.slice(0, 200)};
+  const contexte = Object.assign({f: q.f || "", l: q.l || 0, mode: (typeof G !== "undefined" && G && G.mode) || "", choix: SIG_CHOIX.slice(0, 200)}, ctx || {});
   openSheet(`<h2>Signaler une erreur</h2>
     <p class="small" style="margin:4px 0 12px">Question : « ${esc(q.q)} »</p>
     <label for="repMsg" style="font-weight:600;font-size:14px">Qu’est-ce qui ne va pas ?</label>

@@ -43,7 +43,8 @@
   .rv-q .rp{font-size:14px;margin:2px 0}
   .rv-q .rp.ko{color:var(--rouge);text-decoration:line-through}
   .rv-q .rp.ok{color:var(--sauge);font-weight:700}
-  .rv-q .xp{font-size:13px;color:var(--muted);margin-top:6px}`;
+  .rv-q .xp{font-size:13px;color:var(--muted);margin-top:6px}
+  .rv-q .rv-sig{margin-top:8px;font-size:13px}`;
   document.head.appendChild(st);
 })();
 
@@ -315,7 +316,7 @@ function showResult(){
 }
 
 /* ---------- Revoir les questions du duel ---------- */
-function duelRevoir(){
+function duelRevoir(focus){
   const R = DUEL.rep; if (!R) return;
   const ok = R.filter(r => r.ok).length;
   const items = R.map((r, i) => {
@@ -323,9 +324,19 @@ function duelRevoir(){
     const ta = r.ok ? `<p class="rp ok">✓ ${esc(bonne)}</p>`
       : `<p class="rp ko">${r.choix === null ? "Temps écoulé" : esc(r.choix)}</p><p class="rp ok">✓ ${esc(bonne)}</p>`;
     return `<div class="rv-q${r.ok ? "" : " ko"}"><div class="num">Question ${i + 1} · <b>${r.ok ? "Bonne réponse" : "Raté"}</b></div>
-      <div class="qq">${esc(q.q)}</div>${img ? `<img src="${img}" alt="" loading="lazy">` : ""}${ta}<p class="xp">${esc(q.x)}</p></div>`;
+      <div class="qq">${esc(q.q)}</div>${img ? `<img src="${img}" alt="" loading="lazy">` : ""}${ta}<p class="xp">${esc(q.x)}</p>
+      <button class="linkbtn rv-sig" data-sig="${i}">Signaler une erreur</button></div>`;
   }).join("");
   openSheet(`<h2>Les questions du duel</h2><p class="aspect">${ok}/10 bonnes réponses</p><div class="rv-list" id="dRevue">${items}</div>`, "Les questions du duel");
+  document.querySelectorAll("#dRevue [data-sig]").forEach(b => b.onclick = () => duelSignaler(+b.dataset.sig));
+  if (focus != null) { const el = document.querySelectorAll("#dRevue .rv-q")[focus]; if (el) el.scrollIntoView({block: "start"}); }
+}
+/* Signaler une erreur depuis le corrigé, puis revenir à la même question */
+function duelSignaler(i){
+  const r = DUEL.rep && DUEL.rep[i]; if (!r) return;
+  reportQuestion(r.q, {mode: "duel", choix: (r.choix === null ? "Temps écoulé" : r.choix).slice(0, 200)});
+  const b = document.getElementById("closeSheet");
+  if (b) { b.textContent = "← Retour aux questions"; b.onclick = () => duelRevoir(i); }
 }
 
 /* ---------- Carte « Duel » dans l’académie ---------- */

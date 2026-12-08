@@ -32,7 +32,19 @@
   .count{font-size:96px;font-weight:800;color:var(--terra);text-align:center;margin:30px 0}
   .duel-live{display:flex;align-items:center;gap:10px;background:#1D1D1B;color:#F7F0EA;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
   .duel-live .bar{flex:1;height:6px;background:#3A3530;border-radius:3px;overflow:hidden}
-  .duel-live .bar span{display:block;height:100%;background:#FCD415;transition:width .3s}`;
+  .duel-live .bar span{display:block;height:100%;background:#FCD415;transition:width .3s}
+  .rv-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .rv-q{background:var(--surface);border-radius:16px;padding:14px;border-left:5px solid var(--sauge)}
+  .rv-q.ko{border-left-color:var(--rouge)}
+  .rv-q .num{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .rv-q .num b{color:var(--sauge)} .rv-q.ko .num b{color:var(--rouge)}
+  .rv-q .qq{font-size:15px;font-weight:700;margin:4px 0 8px}
+  .rv-q img{display:block;max-width:100%;max-height:160px;border-radius:10px;margin:0 0 8px}
+  .rv-q .rp{font-size:14px;margin:2px 0}
+  .rv-q .rp.ko{color:var(--rouge);text-decoration:line-through}
+  .rv-q .rp.ok{color:var(--sauge);font-weight:700}
+  .rv-q .xp{font-size:13px;color:var(--muted);margin-top:6px}
+  .rv-q .rv-sig{margin-top:8px;font-size:13px}`;
   document.head.appendChild(st);
 })();
 
@@ -241,16 +253,23 @@ function paintLive(){
 const _qD = window.question;
 window.question = function(){ _qD(); if (G && G.duel) paintLive(); };
 const _aD = window.answer;
-window.answer = function(k){ const was = G && G.done; _aD(k); if (G && G.duel && !was) sendProg(false); };
+window.answer = function(k){
+  const was = G && G.done;
+  if (G && G.duel && !was && G.opts) { G.rep = G.rep || []; G.rep[G.i] = {q: G.qs[G.i], choix: k === null ? null : G.opts[k].t, ok: k !== null && G.opts[k].ok}; }
+  _aD(k); if (G && G.duel && !was) sendProg(false);
+};
 const _eD = window.end;
 window.end = function(){ if (G && G.duel) return endDuel(); return _eD(); };
 
 async function endDuel(){
   const d = G.duel, score = G.score, ok = G.ok;
+  DUEL.rep = G.qs.map((q, i) => (G.rep && G.rep[i]) || {q, choix: null, ok: false});
   sendProg(true);
   DUEL.screen = "resultat";
   $app.innerHTML = `<section class="end"><h2 style="font-size:24px;font-weight:800">⚔️ Duel terminé</h2><p class="sub">Ton score : <b>${fmt(score)} pts</b> · ${ok}/10</p>
-    <div class="note" id="dWait" style="margin-top:16px">En attente de ${esc(oppName(d))}…</div></section>`;
+    <div class="note" id="dWait" style="margin-top:16px">En attente de ${esc(oppName(d))}…</div>
+    <div style="height:14px"></div><button class="btn btn-sec" id="dRevoir">Revoir les questions</button></section>`;
+  document.getElementById("dRevoir").onclick = duelRevoir;
   const {data} = await sb.rpc("duel_resultat", {d: d.id, score, bonnes: ok});
   if (data) DUEL.cur = data;
   showResult();
@@ -286,12 +305,38 @@ function showResult(){
     </div>
     <div class="stack">
       <button class="btn btn-main" id="dRevanche">Revanche</button>
+      ${DUEL.rep ? `<button class="btn btn-sec" id="dRevoir">Revoir les questions</button>` : ""}
       <div class="end-links"><button class="linkbtn" id="dHub2">Mes duels</button><button class="linkbtn" id="dAcad">Retour à l’académie</button></div>
     </div></section>`;
   if (win && !eg) confetti();
   document.getElementById("dRevanche").onclick = () => lancerDuel({id: meC ? d.opponent : d.challenger, prenom: oppName(d), nom: ""});
   document.getElementById("dHub2").onclick = duelHub;
+  { const r = document.getElementById("dRevoir"); if (r) r.onclick = duelRevoir; }
   document.getElementById("dAcad").onclick = () => academie();
+}
+
+/* ---------- Revoir les questions du duel ---------- */
+function duelRevoir(focus){
+  const R = DUEL.rep; if (!R) return;
+  const ok = R.filter(r => r.ok).length;
+  const items = R.map((r, i) => {
+    const q = r.q, bonne = q.a[0], img = q.img && IMG[q.img];
+    const ta = r.ok ? `<p class="rp ok">✓ ${esc(bonne)}</p>`
+      : `<p class="rp ko">${r.choix === null ? "Temps écoulé" : esc(r.choix)}</p><p class="rp ok">✓ ${esc(bonne)}</p>`;
+    return `<div class="rv-q${r.ok ? "" : " ko"}"><div class="num">Question ${i + 1} · <b>${r.ok ? "Bonne réponse" : "Raté"}</b></div>
+      <div class="qq">${esc(q.q)}</div>${img ? `<img src="${img}" alt="" loading="lazy">` : ""}${ta}<p class="xp">${esc(q.x)}</p>
+      <button class="linkbtn rv-sig" data-sig="${i}">Signaler une erreur</button></div>`;
+  }).join("");
+  openSheet(`<h2>Les questions du duel</h2><p class="aspect">${ok}/10 bonnes réponses</p><div class="rv-list" id="dRevue">${items}</div>`, "Les questions du duel");
+  document.querySelectorAll("#dRevue [data-sig]").forEach(b => b.onclick = () => duelSignaler(+b.dataset.sig));
+  if (focus != null) { const el = document.querySelectorAll("#dRevue .rv-q")[focus]; if (el) el.scrollIntoView({block: "start"}); }
+}
+/* Signaler une erreur depuis le corrigé, puis revenir à la même question */
+function duelSignaler(i){
+  const r = DUEL.rep && DUEL.rep[i]; if (!r) return;
+  reportQuestion(r.q, {mode: "duel", choix: (r.choix === null ? "Temps écoulé" : r.choix).slice(0, 200)});
+  const b = document.getElementById("closeSheet");
+  if (b) { b.textContent = "← Retour aux questions"; b.onclick = () => duelRevoir(i); }
 }
 
 /* ---------- Carte « Duel » dans l’académie ---------- */

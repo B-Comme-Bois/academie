@@ -6,10 +6,10 @@
   .mf-page{container-type:inline-size}
   html body .bureau-centre .fams.mf{display:flex !important;gap:22px;margin-bottom:24px}
   html body .bureau-centre .fams.mf > *{height:auto}
-  html body .bureau-centre .fams.mf > .mf-rep{height:220px}
-  .mf-rep{position:relative;display:block;width:100%;height:232px;border:0;border-radius:24px;overflow:hidden;padding:0;text-align:left;color:#fff;background:#3A2A20 center/cover no-repeat;cursor:pointer;font:inherit}
+  html body .bureau-centre .fams.mf > .mf-rep{height:auto;min-height:220px}
+  .mf-rep{position:relative;display:block;width:100%;min-height:232px;border:0;border-radius:24px;overflow:hidden;padding:0;text-align:left;color:#fff;background:#3A2A20 center/cover no-repeat;cursor:pointer;font:inherit}
   .mf-rep::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(29,20,14,.92) 0%,rgba(29,20,14,.72) 55%,rgba(29,20,14,.15) 100%)}
-  .mf-rep .tx{position:absolute;left:18px;top:18px;right:128px;display:flex;flex-direction:column;align-items:flex-start}
+  .mf-rep .tx{position:relative;padding:18px 128px 18px 18px;display:flex;flex-direction:column;align-items:flex-start}
   .mf-rep .lab{background:var(--fc);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
   .mf-rep .lab .rp{display:none}
   .mf-rep .ti{font-size:21px;font-weight:800;line-height:1.1;margin:10px 0 4px}
@@ -57,9 +57,9 @@
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mf-tout{box-shadow:inset 0 0 0 1.5px #4D443A,0 3px 0 #000}}
   /* Version large selon la place réellement disponible (la colonne du milieu est étroite entre 1100 et 1300 px) */
   @container (min-width:540px){
-    .mf-rep{height:220px}
+    .mf-rep{min-height:220px}
     .mf-rep .lab .rp{display:inline}
-    .mf-rep .tx{left:26px;top:22px;right:230px}
+    .mf-rep .tx{padding:22px 230px 22px 26px}
     .mf-rep .ti{font-size:26px}
     .mf-rep .bosco{right:30px;height:200px}
     .mf-rep .bulle{right:170px;top:20px;max-width:170px;font-size:13px;padding:8px 10px}
@@ -73,9 +73,9 @@
 /* chemins écrits en entier : le mode hors ligne (sw.js) les repère et les garde en mémoire */
 const MF_PHOTOS = {"agencement": "quiz-site/img/form-agencement.webp", "bconfig": "quiz-site/img/form-bconfig.webp", "services": "quiz-site/img/form-services.webp", "libre-service": "quiz-site/img/form-libre-service.webp", "sols-murs": "quiz-site/img/form-sols-murs.webp", "bardage": "quiz-site/img/form-bardage.webp", "terrasse": "quiz-site/img/form-terrasse.webp", "menuiserie": "quiz-site/img/form-menuiserie.webp", "bois-massif": "quiz-site/img/form-bois-massif.webp", "structure": "quiz-site/img/form-structure.webp", "isolation": "quiz-site/img/form-isolation.webp"};
 const MF_PHOTO = id => MF_PHOTOS[id] || "";
-const MF_DISPO = ["agencement", "bconfig", "services", "libre-service"];
-const MF_AJOUT = {"libre-service": "2026-12-08"};          // pastille « Nouveau » pendant 30 jours
-const MF_THEMES = [["Le certificat", ["agencement"]], ["Nos outils et services", ["bconfig", "services"]], ["Nos produits", ["libre-service"]]];
+const MF_DISPO = ["agencement", "bconfig", "services", "libre-service", "terrasse", "bardage"];
+const MF_AJOUT = {"libre-service": "2026-12-08", "terrasse": "2026-12-08", "bardage": "2026-12-08"};          // pastille « Nouveau » pendant 30 jours
+const MF_THEMES = [["Le certificat", ["agencement"]], ["Nos outils et services", ["bconfig", "services"]], ["Nos produits", ["libre-service", "terrasse", "bardage"]]];
 
 const mfNom = id => id === "agencement" ? "Agencement" : MODULES[id].nom;
 const mfCoul = id => id === "agencement" ? FAMILLES.find(f => f.id === "agencement").c : MODULES[id].c;
@@ -111,7 +111,8 @@ function mfPhrase(id, e){
   if (!e.commence) return "C’est parti ! Le premier niveau ne prend que 3 minutes.";
   if (reste === 1) return "Plus qu’un niveau, tu y es presque !";
   if (e.suiv && e.suiv.gamme) return `Plus que ${reste} niveaux et la gamme n’aura plus de secret pour toi !`;
-  return id === "services" ? `Plus que ${reste} niveaux et nos services n’auront plus de secret pour toi !` : `Plus que ${reste} niveaux et ${mfNom(id)} n’aura plus de secret pour toi !`;
+  const sujet = {terrasse: "la terrasse", bardage: "le bardage", "libre-service": "le libre-service"}[id] || mfNom(id);
+  return id === "services" ? `Plus que ${reste} niveaux et nos services n’auront plus de secret pour toi !` : `Plus que ${reste} niveaux et ${sujet} n’aura plus de secret pour toi !`;
 }
 
 function mfOuvrir(id){ ACAD.inMod = true; ACAD.mod = id; window.map("jeu"); }
@@ -154,7 +155,7 @@ function mesFormationsAccueil(){
   const defi = document.getElementById("defiGo");
   const rep = mfReprendre(), autres = mfOrdre(MF_DISPO.filter(id => id !== rep)).slice(0, 3);
   const nb = MF_DISPO.length + mfBientot().length, large = ECRAN_LARGE.matches;
-  const pastilles = (large ? ["agencement", "bconfig", "libre-service", "sols-murs", "terrasse"] : ["agencement", "bconfig", "libre-service"]);
+  const pastilles = (large ? ["agencement", "terrasse", "bardage", "libre-service", "bconfig"] : ["agencement", "terrasse", "bardage"]);
   fams.classList.add("mf");
   fams.innerHTML = (rep ? mfCarteReprendre(rep) : "")
     + `<div class="mf-grille">${autres.map(mfTuile).join("")}</div>`

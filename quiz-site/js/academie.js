@@ -149,6 +149,18 @@ const FICHES_SF = {
     ["Finitions et traitements", ["ls_blanchon","rubio","ls_bona","ls_entretien","ls_obbia"]],
     ["Quincaillerie et fixations", ["ls_charpente","ls_vis","visserie","ls_terrasse","ls_weasyfix","ls_sol","ls_menuiserie"]],
     ["Outillage et moulures", ["ls_festool","ls_moulures"]]
+  ],
+  terrasse: [
+    ["Les bois exotiques", ["t_ipe","t_padouk","t_cumaru","t_itauba","t_muira","t_mukulungu","t_garapa"]],
+    ["Coups de cœur, composite et résineux", ["t_accoya","t_frene","t_silvadec","t_douglas","t_pin"]],
+    ["Structure, traverses et clôtures", ["t_structure","t_traverses","t_clotures"]],
+    ["Pose et accessoires", ["t_pose","t_weasyfix"]]
+  ],
+  bardage: [
+    ["Épicéa et douglas", ["b_epicea","b_douglas"]],
+    ["Voliges, couvre-joints et autres essences", ["b_voliges","b_autres"]],
+    ["Finitions et panneaux de façade", ["b_finitions","b_canexel","b_rockpanel","b_trespa","b_fundermax","b_viroc"]],
+    ["Pose et accessoires", ["b_pose"]]
   ]
 };
 let FICHE_FAM = "agencement";

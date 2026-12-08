@@ -159,6 +159,24 @@ with sync_playwright() as p:
     pg.click('#back'); w(900)
     ok("animations actives : la flèche revient à l'accueil", ev("!!document.getElementById('mfRep') && !document.querySelector('.mf-page')"))
     ev("MF_FILTRE='toutes'; Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>true,configurable:true}); academie()"); w(200)
+    # Sur ordinateur, le menu reste à gauche sur Classement, Fiches, Trophées et À plusieurs (sur téléphone : plein écran, comme avant)
+    for sel,nom in [("nLb","Classement"),("nFi","Fiches"),("nTr","Trophées"),("nEns","À plusieurs")]:
+        ev("academie()"); w(200); pg.click("#"+sel); w(600)
+        ok(nom+" : menu à gauche sur ordinateur (onglet surligné, sans flèche retour ni colonne de droite), plein écran sur téléphone",
+           ev("ECRAN_LARGE.matches ? (!!document.querySelector('.mb-page .bureau-gauche') && document.getElementById('%s').getAttribute('aria-current')==='page' && !document.querySelector('.bureau-gauche .nav-accueil').hasAttribute('aria-current') && !document.querySelector('.bureau-droite') && getComputedStyle(document.getElementById('back')).display==='none') : (!document.querySelector('.bureau-gauche') && !!document.getElementById('back'))" % sel),
+           ev("document.querySelector('.bureau-grille')?.className"))
+    ev("academie()"); w(200); pg.click("#nLb"); w(800)
+    ok("Classement : la liste se charge aussi dans le cadre", ev("document.querySelectorAll('#lbBody .lbrow').length>0"), ev("document.getElementById('lbBody')?.innerText.slice(0,80)"))
+    if ev("ECRAN_LARGE.matches"):
+        pg.click("#nTr"); w(600)
+        ok("menu : on passe de Classement à Trophées sans repasser par l'accueil", ev("document.getElementById('nTr').getAttribute('aria-current')==='page' && !document.getElementById('nLb').hasAttribute('aria-current')"))
+        pg.click(".bureau-gauche .nav-form"); w(600)
+        ok("menu : de Trophées à Mes formations", ev("!!document.querySelector('.mf-page') && document.querySelector('.nav-form').getAttribute('aria-current')==='page' && !document.querySelector('.nav3 [aria-current]')"))
+        pg.click("#nFi"); w(600); pg.click(".bureau-gauche .nav-accueil"); w(600)
+        ok("menu : de Fiches à l'accueil", ev("!!document.getElementById('mfRep') && document.querySelector('.nav-accueil').getAttribute('aria-current')==='page' && !document.querySelector('.nav3 [aria-current]')"))
+        ev("Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true})"); pg.click("#nFi"); w(900)
+        ok("menu à gauche avec les animations actives", ev("!!document.querySelector('.mb-page .fgrid, .mb-page .bureau-centre') && document.getElementById('nFi').getAttribute('aria-current')==='page'"))
+        ev("Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>true,configurable:true}); academie()"); w(200)
     # son des bonnes réponses : le bonus ramassé, qui monte avec la série
     ev("S.reg=S.reg||{}; S.reg.toc=true; ACAD.inMod=true; start(1,'jeu')"); w(200)
     ev("DERNIER_SON=null; answer(G.opts.findIndex(o=>o.ok))"); w(60)

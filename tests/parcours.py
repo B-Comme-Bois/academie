@@ -233,8 +233,20 @@ with sync_playwright() as p:
     pg.click('[data-chal]'); w(400); ok("attente duel", ev("!!document.getElementById('dCancel')"))
     ev("stopTick();showInviteToast({id:'D2',c_nom:'Julie M.',cree:new Date().toISOString()})"); w(200); pg.click('#dAcc'); w(3500)
     ok("duel commencé", ev("!!(G&&G.duel)"))
-    for i in range(10): ev("answer(G.opts.findIndex(o=>o.ok))"); w(20); pg.click('#next'); w(20)
+    choix_faux = None
+    for i in range(10):
+        if i == 2: choix_faux = ev("(()=>{const k=G.opts.findIndex(o=>!o.ok); answer(k); return G.opts[k].t})()")
+        elif i == 9: ev("answer(null)")
+        else: ev("answer(G.opts.findIndex(o=>o.ok))")
+        w(20); pg.click('#next'); w(20)
     w(800); ok("résultat duel", "Victoire" in ev("document.querySelector('.end h2')?.textContent||''"), ev("document.querySelector('.end h2')?.textContent"))
+    ok("fin de duel : bouton « Revoir les questions »", ev("!!document.getElementById('dRevoir')"))
+    pg.click('#dRevoir'); w(300)
+    ok("revoir le duel : les 10 questions, dans l'ordre du duel", ev("document.querySelectorAll('#dRevue .rv-q').length===10 && [...document.querySelectorAll('#dRevue .qq')].every((e,i)=>e.textContent===DUEL.rep[i].q.q)"), ev("document.querySelectorAll('#dRevue .rv-q').length"))
+    ok("revoir le duel : 8/10 et 2 questions ratées marquées", ev("/8\\/10/.test(document.querySelector('#sheet .aspect').textContent) && document.querySelectorAll('#dRevue .rv-q.ko').length===2"), ev("document.querySelector('#sheet .aspect')?.textContent"))
+    ok("revoir le duel : ma mauvaise réponse barrée et la bonne réponse affichée", ev("(()=>{const e=document.querySelectorAll('#dRevue .rv-q')[2]; return e.querySelector('.rp.ko').textContent===%s && e.querySelector('.rp.ok').textContent==='✓ '+DUEL.rep[2].q.a[0] && e.querySelector('.xp').textContent===DUEL.rep[2].q.x})()" % json.dumps(choix_faux)))
+    ok("revoir le duel : « Temps écoulé » quand je n'ai pas répondu", ev("document.querySelectorAll('#dRevue .rv-q')[9].querySelector('.rp.ko').textContent==='Temps écoulé'"))
+    pg.click('#closeSheet'); w(200); ok("revoir le duel : on revient au résultat", ev("!document.getElementById('sheet') && !!document.getElementById('dRevanche')"))
     # salle
     ev("ensemble()"); w(200); pg.click('#sJoinGo'); w(200); pg.fill('#sCode','4827'); pg.click('#sJoin'); w(500)
     ok("salle rejointe", "4827" in ev("document.body.innerText"))

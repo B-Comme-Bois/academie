@@ -22,21 +22,31 @@ const LEVELS = [
   {n:19, lab:"1", mod:"libre-service", t:"Colles et chants", d:"Bostik, Stratogrip, colles à parquet, chants", layers:["#8FB3B3","#F7F0EA","#8FB3B3","#F7F0EA","#8FB3B3"]},
   {n:20, lab:"2", mod:"libre-service", t:"Finitions et traitements", d:"Saturateurs, huiles, vernis, entretien", layers:["#8FB3B3","#FCD415","#8FB3B3","#FCD415","#8FB3B3"]},
   {n:21, lab:"3", mod:"libre-service", t:"Quincaillerie et fixations", d:"Charpente, vis, terrasse, sols, menuiserie", layers:["#8FB3B3","#C77660","#8FB3B3","#C77660","#8FB3B3"]},
-  {n:22, lab:"4", mod:"libre-service", t:"Outillage et moulures", d:"Festool, moulures, plinthes, profils", layers:["#8FB3B3","#1D1D1B","#8FB3B3","#1D1D1B","#8FB3B3"]}
+  {n:22, lab:"4", mod:"libre-service", t:"Outillage et moulures", d:"Festool, moulures, plinthes, profils", layers:["#8FB3B3","#1D1D1B","#8FB3B3","#1D1D1B","#8FB3B3"], badge:"pro_ls"},
+  {n:23, lab:"1", mod:"terrasse", t:"Les bois exotiques", d:"Ipé, padouk, cumaru, itauba, muiracatiara, mukulungu, garapa", layers:["#AFAE94","#F7F0EA","#AFAE94","#F7F0EA","#AFAE94"]},
+  {n:24, lab:"2", mod:"terrasse", t:"Coups de cœur, composite et résineux", d:"Accoya, frêne thermo, Silvadec, douglas, pin sylvestre", layers:["#AFAE94","#FCD415","#AFAE94","#FCD415","#AFAE94"]},
+  {n:25, lab:"3", mod:"terrasse", t:"Structure, traverses et clôtures", d:"Lambourdes, traverses, clôtures bois et béton", layers:["#AFAE94","#C77660","#AFAE94","#C77660","#AFAE94"]},
+  {n:26, lab:"4", mod:"terrasse", t:"Pose et accessoires", d:"Vis, clips, plots, Weasyfix, cales, ventilation", layers:["#AFAE94","#1D1D1B","#AFAE94","#1D1D1B","#AFAE94"], badge:"roi_terrasse"},
+  {n:27, lab:"1", mod:"bardage", t:"Épicéa et douglas", d:"Clins, faux claire-voie, tasseaux", layers:["#7F9C83","#F7F0EA","#7F9C83","#F7F0EA","#7F9C83"]},
+  {n:28, lab:"2", mod:"bardage", t:"Voliges, couvre-joints et autres essences", d:"Pin, douglas, Duoza, ayous, padouk, red cedar", layers:["#7F9C83","#FCD415","#7F9C83","#FCD415","#7F9C83"]},
+  {n:29, lab:"3", mod:"bardage", t:"Finitions et panneaux de façade", d:"Nelio, WEO 35, CanExel, Rockpanel, Trespa, Fundermax, Viroc", layers:["#7F9C83","#C77660","#7F9C83","#C77660","#7F9C83"]},
+  {n:30, lab:"4", mod:"bardage", t:"Pose et accessoires", d:"Pare-pluie, ossature, EPDM, fixations", layers:["#7F9C83","#1D1D1B","#7F9C83","#1D1D1B","#7F9C83"], badge:"as_bardage"}
 ];
-/* Les modules de l’académie : le parcours Agencement, et deux modules à part */
+/* Les modules de l’académie : le parcours Agencement, et les modules à part */
 const MODULES = {
   agencement: {nom:"Agencement", c:"#C77660"},
   bconfig: {nom:"B’CONFIG", c:"#1D1D1B", ico:"🧩", sous:"L’outil de configuration 3D", acc:"Créez. Visualisez. Chiffrez."},
   services: {nom:"Nos services", c:"#B9A998", ico:"🚚", sous:"Atelier, B’COUPE, livraison", acc:"Ce que nous faisons pour nos clients."},
-  "libre-service": {nom:"Libre-service", c:"#8FB3B3", ico:"🛒", sous:"Colles, finitions, quincaillerie, outillage", acc:"Le bon produit pour chaque besoin du client."}
+  "libre-service": {nom:"Libre-service", c:"#8FB3B3", ico:"🛒", sous:"Colles, finitions, quincaillerie, outillage", acc:"Le bon produit pour chaque besoin du client."},
+  terrasse: {nom:"Terrasse", c:"#AFAE94", ico:"🌿", sous:"Bois exotiques, résineux, composite, pose", acc:"La bonne lame et la bonne pose pour chaque terrasse."},
+  bardage: {nom:"Bardage", c:"#7F9C83", ico:"🏡", sous:"Bois, voliges, panneaux de façade, pose", acc:"Habiller une façade, du clin au panneau."}
 };
 const niveauxDe = mod => LEVELS.filter(l => (l.mod || "agencement") === mod);
 /* Niveaux ouverts d’emblée : le 1, le bonus, le premier niveau de la gamme et de chaque module */
-const NIV_LIBRES = [1, 9, 11, 15, 17, 19];
+const NIV_LIBRES = [1, 9, 11, 15, 17, 19, 23, 27];
 /* Les niveaux 1 à 8 donnent le certificat ; le 9 est le bonus ; le 10 (experts) donne le grade Maître panneautier */
 const NIV_CERT = [1,2,3,4,5,6,7,8], NIV_BONUS = 9, NIV_EXPERT = 10;
-const PER = {1:10,2:10,3:10,4:10,5:10,6:10,7:10,8:10,9:8,10:10,11:10,12:10,13:10,14:10,15:10,16:10,17:10,18:10,19:10,20:10,21:10,22:10};
+const PER = {1:10,2:10,3:10,4:10,5:10,6:10,7:10,8:10,9:8,10:10,11:10,12:10,13:10,14:10,15:10,16:10,17:10,18:10,19:10,20:10,21:10,22:10,23:10,24:10,25:10,26:10,27:10,28:10,29:10,30:10};
 const TIME = n => n===NIV_BONUS ? 35000 : n===NIV_EXPERT ? 30000 : 25000;
 const AGENCES = ["Bouney","Beaumartin","Batibois","DockBois","Autre"];
 
@@ -52,6 +62,9 @@ const BADGES = {
   conseiller:{i:"🤝", t:"Le bon conseiller", d:"Le bon conseil sans faute"},
   maitre:{i:"🪚", t:"Maître panneautier", d:"Module Experts sans faute"},
   ref_bconfig:{i:"🧩", t:"Référent B’CONFIG", d:"B’CONFIG niveau 2 sans faute"},
+  pro_ls:{i:"🛒", t:"Pro du libre-service", d:"Libre-service niveau 4 sans faute"},
+  roi_terrasse:{i:"🌿", t:"Roi de la terrasse", d:"Terrasse niveau 4 sans faute"},
+  as_bardage:{i:"🏡", t:"As du bardage", d:"Bardage niveau 4 sans faute"},
   eclair:{i:"⚡", t:"Éclair", d:"Niveau réussi en moins de 5 s par question"},
   serie10:{i:"🔥", t:"Série de 10", d:"10 bonnes réponses d’affilée"},
   sansfaute:{i:"⭐", t:"Sans faute", d:"3 étoiles sur un niveau"},
@@ -152,7 +165,7 @@ async function pushScore(force){
     nom: (S.nom || "").slice(0,40),
     agence: AGENCES.includes(S.agence) ? S.agence : "",
     total: Math.min(totalPts(), 999999),
-    etoiles: Math.min(totalStars(), 66),
+    etoiles: Math.min(totalStars(), 90),
     certifie: certified(),
     progression: {prog2:S.prog, prog:{1:S.prog[1],2:S.prog[2],3:S.prog[3],4:S.prog[4],6:S.prog[9]}, badges:S.badges, fam:S.fam, certDate:S.certDate, rev:S.rev || {}, serie:S.serie || null, jour:S.jour || null},
     maj: new Date().toISOString()
@@ -462,7 +475,7 @@ function end(){
     if (!was && certified()) { justCert = true; S.certDate = new Date().toISOString(); give("diplome"); }
     save(); pushScore();
   }
-  const nextOpen = jeu && passed && (G.n < 8 || [11,12,13,15,17,19,20,21].includes(G.n));
+  const nextOpen = jeu && passed && (G.n < 8 || [11,12,13,15,17,19,20,21,23,24,25,27,28,29].includes(G.n));
   const errs = G.wrong.length;
   const back = G.mode==="revision" ? "revision" : "jeu";
   const head = G.mode==="erreurs" ? (errs ? "Encore un effort" : "Erreurs corrigées !")

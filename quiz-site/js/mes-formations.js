@@ -2,7 +2,8 @@
 (function(){
   const st = document.createElement("style");
   st.textContent = `
-  .fams.mf{display:flex !important;flex-direction:column;gap:18px;margin-bottom:20px}
+  .fams.mf{display:flex !important;flex-direction:column;gap:18px;margin-bottom:20px;container-type:inline-size}
+  .mf-page{container-type:inline-size}
   html body .bureau-centre .fams.mf{display:flex !important;gap:22px;margin-bottom:24px}
   html body .bureau-centre .fams.mf > *{height:auto}
   html body .bureau-centre .fams.mf > .mf-rep{height:220px}
@@ -46,13 +47,16 @@
   .mf-tout .go{background:var(--jaune,#FED429);color:#1D1D1B;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;flex:none}
   .mf-page .mf-filtres{display:flex;gap:10px;margin:4px 0 6px;overflow-x:auto;padding-bottom:4px}
   .mf-page .mf-filtres button{flex:none;border:0;border-radius:999px;padding:7px 14px;font:700 14px Jost,system-ui,sans-serif;background:var(--surface,#fff);color:var(--text);cursor:pointer}
-  .mf-page .mf-filtres button[aria-pressed="true"]{background:#1D1D1B;color:#fff}
+  .mf-page .mf-filtres button[aria-pressed="true"]{background:var(--text,#1D1D1B);color:var(--bg,#fff)}
   .mf-page .mf-g{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:24px 0 12px;text-transform:uppercase}
   .mf-page .mf-vide{color:var(--muted);margin:24px 0}
   .bureau-gauche .nav-form{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:12px 14px;width:100%;background:var(--surface,#fff);color:var(--text);font:700 15px Jost,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--surface2,#E6DDD5)}
-  .bureau-gauche .nav-form[aria-current="page"]{background:var(--poussin,#FED99B)}
-  .bureau-gauche .nav-accueil.mf-off{background:var(--surface,#fff)}
-  @media (min-width:1100px){
+  .bureau-gauche .nav-form[aria-current="page"]{background:var(--poussin,#FED99B);color:#1D1D1B}
+  .bureau-gauche .nav-accueil.mf-off{background:var(--surface,#fff);color:var(--text);box-shadow:0 3px 0 var(--surface2,#E6DDD5)}
+  :root[data-theme="dark"] .mf-tout{box-shadow:inset 0 0 0 1.5px #4D443A,0 3px 0 #000}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mf-tout{box-shadow:inset 0 0 0 1.5px #4D443A,0 3px 0 #000}}
+  /* Version large selon la place réellement disponible (la colonne du milieu est étroite entre 1100 et 1300 px) */
+  @container (min-width:540px){
     .mf-rep{height:220px}
     .mf-rep .lab .rp{display:inline}
     .mf-rep .tx{left:26px;top:22px;right:230px}

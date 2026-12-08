@@ -27,15 +27,15 @@
 })();
 
 /* Profondeur de chaque écran : plus profond = on avance, moins profond = on revient */
-const VT_PROF = {home: 0, academie: 1, map: 2, fiches: 2, leaderboard: 2, profile: 2, reglages: 2, ensemble: 2, survieEntree: 2,
+const VT_PROF = {home: 0, academie: 1, mesFormations: 2, map: 2, fiches: 2, leaderboard: 2, profile: 2, reglages: 2, ensemble: 2, survieEntree: 2,
   certificate: 3, start: 3, question: 3, survieLancer: 3, survieQuestion: 3, end: 4, survieFin: 4};
 const VT_EFFET = {question: "fondu", survieQuestion: "fondu", end: "pop", survieFin: "pop"};
 
 /* Les éléments qui voyagent : un même nom sur l’écran de départ et sur l’écran d’arrivée */
 const VT_NOMS = [
   ["vt-survie", el => el.querySelector("#survieGo") || el.querySelector(".sv-hero")],
-  ["vt-fam", el => el.querySelector("#famAgencement") || (el.querySelector(".ch-chemin") ? el.querySelector(".ch-banniere") : null)],
-  ["vt-titre-fam", el => el.querySelector("#famAgencement .tx b") || (el.querySelector(".ch-chemin") ? el.querySelector(".topbar h2") : null)],
+  ["vt-fam", el => el.querySelector("#famAgencement") || el.querySelector("#mfRep") || (el.querySelector(".ch-chemin") ? el.querySelector(".ch-banniere") : null)],
+  ["vt-titre-fam", el => el.querySelector("#famAgencement .tx b") || el.querySelector("#mfRep .lab") || (el.querySelector(".ch-chemin") ? el.querySelector(".topbar h2") : null)],
   ["vt-logo", el => el.querySelector(".ac-tete .lg") || el.querySelector(".ouv-hero .lg") || el.querySelector(".home-top .logo")],
   ["vt-bosco", el => el.querySelector(".ouv-hero .bosco") || el.querySelector(".cx-titre img") || el.querySelector(".sv-hero img")],
   ["vt-hud", el => el.querySelector(".hud")],

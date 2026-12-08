@@ -246,6 +246,13 @@ with sync_playwright() as p:
     ok("revoir le duel : 8/10 et 2 questions ratées marquées", ev("/8\\/10/.test(document.querySelector('#sheet .aspect').textContent) && document.querySelectorAll('#dRevue .rv-q.ko').length===2"), ev("document.querySelector('#sheet .aspect')?.textContent"))
     ok("revoir le duel : ma mauvaise réponse barrée et la bonne réponse affichée", ev("(()=>{const e=document.querySelectorAll('#dRevue .rv-q')[2]; return e.querySelector('.rp.ko').textContent===%s && e.querySelector('.rp.ok').textContent==='✓ '+DUEL.rep[2].q.a[0] && e.querySelector('.xp').textContent===DUEL.rep[2].q.x})()" % json.dumps(choix_faux)))
     ok("revoir le duel : « Temps écoulé » quand je n'ai pas répondu", ev("document.querySelectorAll('#dRevue .rv-q')[9].querySelector('.rp.ko').textContent==='Temps écoulé'"))
+    ok("revoir le duel : un lien « Signaler une erreur » sur chaque question", ev("document.querySelectorAll('#dRevue [data-sig]').length===10"))
+    pg.click('#dRevue [data-sig="2"]'); w(300)
+    ok("revoir le duel : le signalement s'ouvre sur la bonne question", ev("!!document.getElementById('repMsg') && document.querySelector('#sheet .small').textContent.includes(DUEL.rep[2].q.q)"))
+    pg.fill('#repMsg', 'Test : réponse discutable'); pg.click('#repSend'); w(300)
+    ok("revoir le duel : signalement envoyé avec le contexte duel et ma réponse", ev("(()=>{const c=__calls.filter(c=>c[0]==='insert'&&c[1]==='signalements').pop(); return !!c && c[2].question===DUEL.rep[2].q.q.slice(0,300) && c[2].contexte.mode==='duel' && c[2].contexte.choix===%s})()" % json.dumps(choix_faux)), ev("JSON.stringify(__calls.filter(c=>c[1]==='signalements').pop())"))
+    pg.click('#closeSheet'); w(300)
+    ok("revoir le duel : « Retour aux questions » rouvre le corrigé", ev("document.querySelectorAll('#dRevue .rv-q').length===10"))
     pg.click('#closeSheet'); w(200); ok("revoir le duel : on revient au résultat", ev("!document.getElementById('sheet') && !!document.getElementById('dRevanche')"))
     # salle
     ev("ensemble()"); w(200); pg.click('#sJoinGo'); w(200); pg.fill('#sCode','4827'); pg.click('#sJoin'); w(500)

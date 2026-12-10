@@ -12,9 +12,9 @@ const FAMILLES = [
    sf:["Menuiserie intérieure","Menuiserie extérieure","Accessoires"]},
   {id:"bois-massif", nom:"Bois massif", ico:"🌳", c:"#D9967A",
    sf:["Bois feuillus","Bois exotiques","Bois résineux","Carrelets 3 plis"]},
-  {id:"structure", nom:"Structure & charpente", ico:"🏗️", c:"#A8614A",
+  {id:"structure", nom:"Structure & charpente", ico:"🏗️", c:"#A8614A", module:"charpente",
    sf:["Sapin, épicéa, pin","Douglas et chêne","Poutres techniques et couverture","Maison ossature bois (MOB)","Accessoires"]},
-  {id:"isolation", nom:"Isolation & étanchéité", ico:"🧱", c:"#4F8A8B",
+  {id:"isolation", nom:"Isolation & étanchéité", ico:"🧱", c:"#4F8A8B", module:"charpente",
    sf:["Isolants (fibre de bois, laines, polyuréthane, liège)","Pare-pluie et pare-vapeur","Accessoires"]},
   {id:"libre-service", nom:"Libre-service", ico:"🛒", c:"#8FB3B3",
    sf:["Colles","Chants","Lasures et vernis","Traitements","Quincaillerie","Outillage","Plan de vente du site"]}
@@ -84,7 +84,7 @@ function academie(){
     <span class="go">${DEFI.mine ? "Rejouer" : "Jouer"}</span></button>
   <div class="fams">${FAMILLES.filter(f => f.dispo).map(famCard).join("")}</div>
   <h3 class="avenir-h">À venir</h3>
-  <div class="avenir">${FAMILLES.filter(f => !f.dispo && !(typeof MODULES !== "undefined" && MODULES[f.id])).map(f => `<button class="av" data-fam="${f.id}" style="--fc:${f.c}"><span aria-hidden="true">${f.ico}</span>${esc(f.nom)}</button>`).join("")}</div>`;
+  <div class="avenir">${FAMILLES.filter(f => !f.dispo && !f.module && !(typeof MODULES !== "undefined" && MODULES[f.id])).map(f => `<button class="av" data-fam="${f.id}" style="--fc:${f.c}"><span aria-hidden="true">${f.ico}</span>${esc(f.nom)}</button>`).join("")}</div>`;
   document.getElementById("back").onclick = () => window.home();
   document.getElementById("nLb").onclick = () => leaderboard();
   document.getElementById("nFi").onclick = () => fiches("map");
@@ -161,6 +161,18 @@ const FICHES_SF = {
     ["Voliges, couvre-joints et autres essences", ["b_voliges","b_autres"]],
     ["Finitions et panneaux de façade", ["b_finitions","b_canexel","b_rockpanel","b_trespa","b_fundermax","b_viroc"]],
     ["Pose et accessoires", ["b_pose"]]
+  ],
+  structure: [
+    ["Bois brut et classes", ["c_epicea","c_douglas","c_kvh","c_infos"]],
+    ["Poutres techniques", ["c_lc","c_cc","c_douglas_tech","c_poutre_i","c_lamibois","c_fermette"]],
+    ["Couverture, lambris et chêne", ["c_liteaux","c_colombages","c_bandeaux","c_voliges","c_lambris","c_chene"]],
+    ["Maison ossature bois (MOB)", ["c_ossature","c_pin_iv","c_coupe","c_osb","c_mfp","c_agglo","c_rwh","c_vapourblock"]],
+    ["Accessoires", ["c_connecteurs","c_vis","c_design"]]
+  ],
+  isolation: [
+    ["Isolants en fibre de bois et réflecteur", ["c_flex","c_multisol","c_duoprotect","c_triso"]],
+    ["Pare-pluie, frein-vapeur et membranes", ["c_aeromax","c_intello","c_arase"]],
+    ["Pose en sarking", ["c_sarking"]]
   ]
 };
 let FICHE_FAM = "agencement";

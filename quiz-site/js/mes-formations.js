@@ -71,11 +71,11 @@
 
 /* Photos d’ambiance choisies par Robin (une par formation) */
 /* chemins écrits en entier : le mode hors ligne (sw.js) les repère et les garde en mémoire */
-const MF_PHOTOS = {"agencement": "quiz-site/img/form-agencement.webp", "bconfig": "quiz-site/img/form-bconfig.webp", "services": "quiz-site/img/form-services.webp", "libre-service": "quiz-site/img/form-libre-service.webp", "sols-murs": "quiz-site/img/form-sols-murs.webp", "bardage": "quiz-site/img/form-bardage.webp", "terrasse": "quiz-site/img/form-terrasse.webp", "menuiserie": "quiz-site/img/form-menuiserie.webp", "bois-massif": "quiz-site/img/form-bois-massif.webp", "structure": "quiz-site/img/form-structure.webp", "isolation": "quiz-site/img/form-isolation.webp"};
+const MF_PHOTOS = {"agencement": "quiz-site/img/form-agencement.webp", "bconfig": "quiz-site/img/form-bconfig.webp", "services": "quiz-site/img/form-services.webp", "libre-service": "quiz-site/img/form-libre-service.webp", "sols-murs": "quiz-site/img/form-sols-murs.webp", "bardage": "quiz-site/img/form-bardage.webp", "terrasse": "quiz-site/img/form-terrasse.webp", "charpente": "quiz-site/img/form-structure.webp", "menuiserie": "quiz-site/img/form-menuiserie.webp", "bois-massif": "quiz-site/img/form-bois-massif.webp", "structure": "quiz-site/img/form-structure.webp", "isolation": "quiz-site/img/form-isolation.webp"};
 const MF_PHOTO = id => MF_PHOTOS[id] || "";
-const MF_DISPO = ["agencement", "bconfig", "services", "libre-service", "terrasse", "bardage"];
-const MF_AJOUT = {"libre-service": "2026-12-08", "terrasse": "2026-12-08", "bardage": "2026-12-08"};          // pastille « Nouveau » pendant 30 jours
-const MF_THEMES = [["Le certificat", ["agencement"]], ["Nos outils et services", ["bconfig", "services"]], ["Nos produits", ["libre-service", "terrasse", "bardage"]]];
+const MF_DISPO = ["agencement", "bconfig", "services", "libre-service", "terrasse", "bardage", "charpente"];
+const MF_AJOUT = {"libre-service": "2026-12-08", "terrasse": "2026-12-08", "bardage": "2026-12-08", "charpente": "2026-12-10"};          // pastille « Nouveau » pendant 30 jours
+const MF_THEMES = [["Le certificat", ["agencement"]], ["Nos outils et services", ["bconfig", "services"]], ["Nos produits", ["libre-service", "terrasse", "bardage", "charpente"]]];
 
 const mfNom = id => id === "agencement" ? "Agencement" : MODULES[id].nom;
 const mfCoul = id => id === "agencement" ? FAMILLES.find(f => f.id === "agencement").c : MODULES[id].c;
@@ -111,7 +111,7 @@ function mfPhrase(id, e){
   if (!e.commence) return "C’est parti ! Le premier niveau ne prend que 3 minutes.";
   if (reste === 1) return "Plus qu’un niveau, tu y es presque !";
   if (e.suiv && e.suiv.gamme) return `Plus que ${reste} niveaux et la gamme n’aura plus de secret pour toi !`;
-  const sujet = {terrasse: "la terrasse", bardage: "le bardage", "libre-service": "le libre-service"}[id] || mfNom(id);
+  const sujet = {terrasse: "la terrasse", bardage: "le bardage", "libre-service": "le libre-service", charpente: "la charpente et l’isolation"}[id] || mfNom(id);
   return id === "services" ? `Plus que ${reste} niveaux et nos services n’auront plus de secret pour toi !` : `Plus que ${reste} niveaux et ${sujet} n’aura plus de secret pour toi !`;
 }
 
@@ -147,7 +147,7 @@ function mfOrdre(ids){
   const rang = id => { const e = mfEtat(id); return e.fini ? 3 : e.commence ? 0 : mfNouveau(id, e) ? 1 : 2; };
   return ids.slice().sort((a, b) => rang(a) - rang(b));
 }
-const mfBientot = () => FAMILLES.filter(f => !f.dispo && !MODULES[f.id]);
+const mfBientot = () => FAMILLES.filter(f => !f.dispo && !MODULES[f.id] && !f.module);
 
 /* L’accueil : la carte Reprendre, trois tuiles, le bouton « Toutes mes formations » */
 function mesFormationsAccueil(){

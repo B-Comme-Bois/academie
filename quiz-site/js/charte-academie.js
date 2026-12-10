@@ -76,7 +76,7 @@ academie = function(){
       ${anneau(faitAg, tousAg.length, f.c)}
       <span class="tx"><b>${esc(f.nom)}</b><span>${esc(suiv.txt)}</span><small>${esc(suiv.meta)}</small>${certified() ? `<span class="cert">🎓 Certifié</span>` : `<span class="cert vers">🎓 Certificat ${nr}/${NIV_CERT.length}</span>`}</span>
       ${CHEVRON}</button>
-      ${["bconfig", "services", "libre-service", "terrasse", "bardage"].map(m => { const M = MODULES[m], L = niveauxDe(m), fait = L.filter(l => S.prog[l.n] && S.prog[l.n].stars > 0).length;
+      ${["bconfig", "services", "libre-service", "terrasse", "bardage", "charpente"].map(m => { const M = MODULES[m], L = niveauxDe(m), fait = L.filter(l => S.prog[l.n] && S.prog[l.n].stars > 0).length;
         return `<button class="ac-row mod" data-mod="${m}" style="--fc:${M.c}">
       ${anneau(fait, L.length, M.c)}
       <span class="tx"><b>${esc(M.nom)}</b><span>${esc(M.sous)}</span><small>${L.length} niveaux · 10 questions chacun</small></span>
